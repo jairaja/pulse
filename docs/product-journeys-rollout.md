@@ -87,6 +87,8 @@ Use the current [hosted app acceptance plan](test-plans/app.md) for the full cas
 
 ## Session lifetime, CAPTCHA and engagement decisions
 
+For guest reads succeeding while authenticated reads fail, see the [SESSION_REPLACED/version troubleshooting guide](troubleshooting/session-replaced.md). Code-plus-link email login is [tracked as deferred T22](issues/email-code-and-link.md), not enabled by this rollout.
+
 [Read the follow-up analysis](session-captcha-engagement.md). Supabase Auth is the authentication provider; Cloudflare Turnstile is the human-challenge provider. This change does not silently configure a 30/90-day session expiration policy or start engagement analytics. The implemented Pulse lease adds one active account session independently of the provider's JWT/refresh settings.
 
 ## Account flow

@@ -4,6 +4,8 @@ Public read-only website: [website/](website/README.md), independently hosted on
 
 Hosted acceptance testing: separate [app](docs/test-plans/app.md) and [website](docs/test-plans/website.md) plans, plus [email-delivery and CAPTCHA guidance](docs/test-plans/README.md). These list steps/expected outcomes; they are not completed test reports.
 
+Authentication follow-up: [deferred code + mobile sign-in link TODO (T22)](docs/issues/email-code-and-link.md). If guest browsing works but login causes `SESSION_REPLACED`, use the [session/version diagnostic guide](docs/troubleshooting/session-replaced.md).
+
 Current approved implementation: [account, community and sharing journeys](docs/product-journeys-rollout.md). It includes forward migrations, deployment steps, verification evidence and remaining external setup. Older phase descriptions below are historical.
 
 ## Phase 1 UX concept
