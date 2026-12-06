@@ -14,7 +14,7 @@ async function loadClient(dependencies) {
     imports++;
     return `const ${names} = globalThis.__pulseReceiptRecoveryDependencies;`;
   });
-  assert.equal(imports, 6, 'Native test boundary must mock every runtime import');
+  assert.equal(imports, 8, 'Native test boundary must mock every runtime import');
   globalThis.__pulseReceiptRecoveryDependencies = dependencies;
   return import(`data:text/javascript;base64,${Buffer.from(javascript).toString('base64')}`);
 }
@@ -32,6 +32,8 @@ test('client restores original receipt after storage clear and never fabricates 
       localGeneration: () => 0, rememberGuestAnswer: async receipt => guestHistory.push(receipt),
       getInstallationCredential: async () => 'new-credential-after-storage-clear',
       collectClientDeviceEvidence: async () => device, IneligibleDeviceError,
+      prepareAndroidAttestation: async () => undefined,
+      trackEngagement: () => undefined,
       storeVoteReceipt: async receipt => saved.push(receipt),
       supabaseConfigurationError: null,
       supabase: { auth: { getSession: async () => ({ data: {session: null} }) }, functions: { invoke: async (name, options) => {

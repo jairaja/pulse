@@ -13,6 +13,8 @@ import type {
 } from './pulseTypes';
 import { supabase, supabaseConfigurationError } from './supabase';
 import { storeVoteReceipt } from './voteReceipts';
+import { prepareAndroidAttestation } from './androidAttestation';
+import { trackEngagement } from './engagementModel';
 
 type UnknownRecord = Record<string, unknown>;
 
@@ -134,12 +136,14 @@ export async function fetchFinalizedResults({
 }
 
 export async function submitVote(attempt: VoteAttempt): Promise<VoteReceipt> {
+  trackEngagement('vote_attempt');
   const generation = localGeneration();
   const { captchaBinding, captchaToken, choice, idempotencyKey, questionId } = attempt;
   const credential = await getInstallationCredential();
   const deviceEvidence = await voteDeviceEvidence();
+  const attestation = await prepareAndroidAttestation('vote', captchaBinding, credential, deviceEvidence);
   const { data, error } = await client().functions.invoke('vote', {
-    body: { credential, deviceEvidence, questionId, choice, idempotencyKey, captchaBinding, captchaToken }
+    body: { credential, deviceEvidence, questionId, choice, idempotencyKey, captchaBinding, captchaToken, attestation }
   });
   if (error) throw new PulseApiError('Could not submit your vote.', 'VOTE_GATEWAY_ERROR', true);
 
@@ -154,12 +158,14 @@ export async function submitVote(attempt: VoteAttempt): Promise<VoteReceipt> {
       INVALID_REQUEST: 'The vote request was invalid.',
       QUESTION_CLOSED: 'Voting for this question has closed.',
       RATE_LIMITED: 'Too many attempts. Wait ten minutes and try again.',
-      VOTING_DISABLED: 'Voting is temporarily unavailable.'
+      VOTING_DISABLED: 'Voting is temporarily unavailable.',
+      AUTH_REQUIRED: 'Sign in with a verified email account to vote.'
     };
     throw new PulseApiError(messages[status] ?? 'The vote was not accepted.', status);
   }
 
   const receipt = parseVoteReceipt(row, questionId, status === 'ALREADY_VOTED');
+  if (status === 'ACCEPTED') trackEngagement('vote_accepted');
   if (generation === localGeneration()) {
     await storeVoteReceipt(receipt);
     if (!(await client().auth.getSession()).data.session && generation === localGeneration()) await rememberGuestAnswer(receipt);

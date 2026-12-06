@@ -139,6 +139,11 @@ export default function AccountScreen() {
             </Text>
           </View>
 
+          <Text style={styles.smallBody}>{t('By continuing, you agree to the Terms and acknowledge the Privacy Policy.')}</Text>
+          <Pressable accessibilityRole="link" onPress={() => router.push('/policies')} style={styles.logoutButton}>
+            <Text style={styles.logoutText}>{t('Privacy, Terms and community rules')}</Text>
+          </Pressable>
+
           {!available ? (
             <MessageCard
               body={t("Add the Supabase URL and publishable key before using accounts.")}
@@ -173,9 +178,13 @@ export default function AccountScreen() {
                   />
                 </View>
                 <Text style={styles.previewText}>
-                  {includeNickname && nickname ? `${nickname} · ` : ''}{t('My Pulse')} · {new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeZone: 'UTC' }).format(new Date('2026-10-15T00:00:00Z'))}
+                  {includeNickname && nickname ? `${nickname} · ` : ''}{t('My Pulse')} · {new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeZone: 'UTC' }).format(new Date())}
                 </Text>
               </View>
+
+              <Pressable accessibilityRole="button" onPress={() => router.push('/delete-account')} style={styles.logoutButton}>
+                <Text style={styles.logoutText}>{t('Delete my account')}</Text>
+              </Pressable>
 
               <Pressable accessibilityRole="button" onPress={confirmLogout} style={styles.logoutButton}>
                 <Text style={styles.logoutText}>{t("Log out")}</Text>

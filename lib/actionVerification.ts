@@ -2,6 +2,7 @@ import * as Crypto from 'expo-crypto';
 import { getInstallationCredential } from './installation';
 import { collectClientDeviceEvidence } from './deviceIntegrity';
 import { supabase } from './supabase';
+import { prepareAndroidAttestation } from './androidAttestation';
 
 export function sessionId(token: string): string {
   const value = JSON.parse(atob(token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))).session_id;
@@ -15,7 +16,9 @@ export async function prepareAction(purpose: string, target: unknown, token?: st
   const deviceEvidence = await collectClientDeviceEvidence();
   const captchaBinding = await Crypto.digestStringAsync(Crypto.CryptoDigestAlgorithm.SHA256,
     JSON.stringify([credential, sessionId(accessToken), purpose, target, requestId]));
-  return { credential, deviceEvidence, requestId, captchaBinding };
+  const attestation = ['submit','upvote'].includes(purpose)
+    ? await prepareAndroidAttestation(purpose,captchaBinding,credential,deviceEvidence,accessToken) : null;
+  return { credential, deviceEvidence, requestId, captchaBinding, attestation };
 }
 export type ActionProof = Awaited<ReturnType<typeof prepareAction>> & { captchaToken: string };
 export async function invokeAction(name: string, body: Record<string, unknown>, token?: string) {

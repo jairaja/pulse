@@ -1,117 +1,60 @@
-<<<<<<< ours
-<<<<<<< ours
 # Incident response and operational drills
 
-The code supplies monitoring and a reversible database drill. A real incident response capability
-requires named operators and demonstrated notification delivery. Track activation/evidence in GitHub;
-do not close that work merely because this runbook exists.
+This is the canonical runbook. It replaces the accidentally merged competing versions. A document or passing static check is not evidence that paging, recovery or a drill worked. Assign named people and keep evidence in the private operations roster before production launch.
 
 ## Ownership and severity
 
-Before deployment, assign a primary incident commander and a backup in the private operations roster.
-Set `OPS_ALERT_ASSIGNEE` to the primary's GitHub username and enable issue/failed-workflow notifications.
-Critical incidents (vote integrity, secret exposure, gateway outage, lost finalization) require
-acknowledgement within 15 minutes and backup escalation at 15 minutes. Warnings require review within
-one working day. GitHub issues are a baseline alert channel; external paging and a dead-man check
-are public-launch gates. Scheduled Actions can be delayed or disabled, so do not promise a five-minute SLO.
+Assign a primary incident commander and backup. Set `OPS_ALERT_ASSIGNEE` and enable notification delivery. Critical incidents include credible vote manipulation, exposed server credentials, widespread authentication/verification failure, unavailable finalization, and unexplained accepted-vote anomalies. Acknowledge critical alerts within the roster's agreed target; escalate to the backup if unacknowledged. GitHub scheduled Actions can be delayed or disabled, so they do not establish a paging SLA. Configure independent uptime/dead-man delivery before public release.
 
 ## First 15 minutes
 
-1. Acknowledge the alert issue. Record UTC start, severity, commander, next update and affected service.
-2. Determine whether votes could be wrong or merely unavailable. Preserve sanitized counters,
-   deployment SHA, configuration versions, scheduler status and a timeline. Never paste credentials,
-   tokens, phone/email data, raw network identifiers or individual ballot data into an issue.
-3. For suspected integrity compromise, disable voting through an authorized SQL session:
+1. Record UTC start, severity, commander, affected services, deployment/configuration versions and next update time. Acknowledge the alert.
+2. Distinguish integrity risk from unavailability. Preserve aggregate counters, sanitized request IDs and a timeline. Do not paste credentials, CAPTCHA/attestation tokens, emails, device identifiers or individual ballots into public issues.
+3. If accepted votes may be wrong, use the authorized production SQL session to commit the Kill switch:
 
    ```sql
    update private.runtime_controls
-   set voting_enabled = false, updated_at = now() where singleton
+   set voting_enabled = false, updated_at = now()
+   where singleton
    returning voting_enabled, updated_at;
    ```
 
-4. Confirm the committed switch rejects an otherwise valid staging/synthetic gateway vote; confirm
-   reading results still works. The database switch stops writes after CAPTCHA; during request floods
-   also apply provider gateway/WAF blocking. Do not disable CAPTCHA to resolve its outage.
-5. Escalate to backup and platform support if recovery is unclear. Publish only verified impact and
-   the next update time. Follow the approved privacy/legal process if personal data may be affected.
+4. Verify an otherwise valid authorized canary write is rejected while public reads remain available. During floods, also use the approved gateway/rate controls; disabling a database write is not an ingress rate limiter. Never disable CAPTCHA or attestation to make verification-outage monitoring green.
+5. Escalate to the backup/provider and privacy owner as applicable. Publish only verified impact and the next update time.
 
 ## Recovery procedures
 
-- **CAPTCHA outage or misconfiguration:** check hostname, action, sitekey environment, secret and
-  challenge-signing secret. Test a fresh token on a production-signed device. Consumed tokens require
-  a fresh challenge; never replay the same token or silently bypass enforcement.
-- **Secret exposure:** disable voting if integrity is uncertain; rotate the compromised provider key,
-  update managed secrets, redeploy and verify new credentials before revoking the old key where the
-  provider supports overlap. Rotating the challenge secret expires outstanding challenges. Rotating
-  `DEVICE_FINGERPRINT_PEPPER` changes device identity: requires a separate reviewed migration plan.
-  For service-role/JWT exposure, follow Supabase's key/session revocation procedure; remove leaked
-  credentials from access paths and investigate use. Record key version IDs only.
-- **Scheduler failure:** inspect `cron.job` and `cron.job_run_details` privately. Check today's question
-  exists. An authorized operator may run `select * from private.finalize_daily_pulse(now());` and replay
-  once to check zero further changes. Never edit finalized snapshots to make monitoring green.
-- **Bad release:** redeploy the last verified Edge Function/mobile build and compatible configuration.
-  Do not blindly reverse migrations or restore an old database over accepted votes. A database restore
-  needs an approved recovery point, reconciliation and a rehearsed restore into an isolated project.
-- **Recovery:** validate correct challenge/accept/reject behavior, immutable receipts/results, scheduler,
-  telemetry and notification delivery. Commander records evidence and explicitly authorizes re-enabling
-  the switch using the same SQL with `true`. A green monitor alone does not authorize recovery.
+- **CAPTCHA outage:** check the actual HTTPS verification page, exact widget hostname, action, public site key, server secret and binding. A consumed token requires a fresh challenge. Test cancel/retry and accessible failure messaging on a real device; no silent bypass.
+- **Attestation outage:** inspect safe verifier outcome categories, policy mode, expected package/cert/version, provider credentials and service availability. A missing/unverifiable verdict must not be labelled genuine. Use the approved rollout policy; changes require an incident decision and audit, not ad-hoc client bypasses.
+- **Secret compromise:** contain affected writes, rotate provider secrets with overlap where supported, redeploy and verify before revoking old credentials. Follow Supabase's current key/session revocation procedures for privileged-key exposure. Rotating `DEVICE_FINGERPRINT_PEPPER` changes recognized-device identity and requires a reviewed migration/reconciliation plan. Record key version IDs only, never values.
+- **Authentication failure / SESSION_REPLACED:** establish app/backend version alignment and OTP → CAPTCHA → Pulse lease activation. Guest reads succeeding do not mean authenticated authorization is healthy. Follow [session troubleshooting](troubleshooting/session-replaced.md); do not disable the lease guard or manually bless a session to suppress the error.
+- **Finalizer replay:** inspect `cron.job` and `cron.job_run_details` privately. The correct schedule is `0 0 * * *`. An authorized operator can run `select * from private.finalize_daily_pulse(now());` and replay once to confirm zero further changes. No direct edits to finalized snapshots. Check the eligible published community queue; no administrator-scheduled replacement winner.
+- **Moderation / Announcements:** stop unsafe publication through the authorized controls, preserve private review/audit evidence and remove inappropriate live content through its supported flow. Check worker versions, translation versions and role assignments before restoring publication. Public caches/downloaded images cannot necessarily be recalled.
+- **Deletion failure:** preserve the durable deletion job and retry through the approved worker. Do not recreate a deleted account or remove retained same-day anti-abuse state to clear an error. Do not report success until the supported deletion state completes.
+- **Rollback:** redeploy the last verified compatible Edge Function/configuration and prepare a corrected mobile build when needed. Do not blindly reverse migrations or restore an old database over accepted votes. Rehearse an isolated restore with an approved recovery point and accepted-vote reconciliation first.
+
+Re-enable voting only when the commander and a second authorized reviewer record the cause, containment, receipt/result integrity, verification checks, scheduler state and alert delivery. Use the same SQL with `voting_enabled = true`. A green monitor alone does not authorize recovery. Record any correction to materially affected published results through the approved audit process.
 
 ## Exercises and evidence
 
-Run `npm run ops:drill` on staging with `OPS_ENVIRONMENT=staging`, `OPS_STAGING_DATABASE_URL`, and
-`OPS_STAGING_DB_HOST` from the independently approved roster. The runner checks the exact host,
-uses short lock/query timeouts, tests kill-switch rejection and idempotent finalizer replay, and rolls
-everything back. It emits `ops-drill-evidence.json`. It never proves a committed gateway shutdown.
-The host guard prevents accidents; a staging label cannot cryptographically establish the environment.
+The actual transactional drill command is:
 
-Before public launch, then monthly and after material security changes, conduct an operator exercise:
+```sh
+node scripts/drill-operations.mjs
+```
+
+Set `OPS_ENVIRONMENT=staging`, `OPS_STAGING_DATABASE_URL` and `OPS_STAGING_DB_HOST` through approved secret management. The runner requires the independently approved host, sets short timeouts, tests database kill-switch rejection/finalizer replay, and rolls back. It writes `ops-drill-evidence.json`. This is **not** proof of committed gateway shutdown, provider-secret rotation, notification delivery or deployment rollback. A label/host guard reduces mistakes; it does not cryptographically establish staging.
+
+Before public launch, after material security changes, and at the roster's scheduled exercise interval:
 
 | Exercise | Required evidence |
 | --- | --- |
-| Alert delivery and escalation | Inject a staging monitor failure; primary/backup acknowledgement timestamps; recovery signal |
-| Committed kill switch | Staging gateway rejects votes while disabled; reads remain available; authorized recovery |
-| Secret rotation | Version IDs, failed old credential, successful new verification, outstanding challenge expiry |
-| Finalizer replay | Zero-vote/tie/delayed/concurrent cases, immutable snapshot comparison and UTC rollover soak |
-| Release rollback and restore | Before/after SHA, compatibility checks, isolated restore time and accepted-vote reconciliation |
-| Provider outage/accessibility | Failure remains closed; cancel/retry work; VoiceOver/TalkBack completion on real devices |
+| Alert delivery | Intentional staging failure; primary/backup acknowledgement and recovery timestamps; dead-man absence detection |
+| Kill switch | Committed staging switch rejects gateway writes; public reads continue; authorized recovery |
+| Secret compromise | Version IDs, failed old credential, successful replacement, pending-token expiry, documented pepper strategy |
+| CAPTCHA outage | Fail-closed requests; cancel/retry and VoiceOver/TalkBack failure handling on physical devices |
+| Finalizer replay | Delayed/duplicate/concurrent execution, zero-vote/tie cases, unchanged finalized snapshots, hosted midnight evidence |
+| Rollback | Before/after SHA, compatibility checks, isolated backup restore time and accepted-vote reconciliation |
+| Account deletion | Durable retry, account removal/privacy evidence, unchanged aggregate results, retained same-day duplicate block |
 
-Create one drill issue per exercise with UTC times, participants, target recovery time, observed times,
-sanitized evidence, shortcomings, owner and due date for each fix. Run staging exercises before any
-production game day. After an incident, publish a blameless review within two working days and keep
-corrective actions open until their verification passes. Store detailed security evidence privately;
-the public issue should link only to authorized, sanitized material.
-=======
-=======
->>>>>>> theirs
-# Vote-integrity incident response and drills
-
-## Ownership and severity
-
-Assign a named incident commander and backup before launch. A critical incident is any credible duplicate-vote bypass, leaked server secret, accepted emulator/modified-client traffic, unavailable finalization, or unexplained vote-volume spike.
-
-## First 15 minutes
-
-1. Preserve evidence without logging raw credentials, CAPTCHA/attestation tokens, email, auth UUIDs, or raw IP addresses.
-2. Disable voting with the `private.runtime_controls` kill switch; keep read-only results available.
-3. Rotate any suspected Edge Function secret and revoke compromised credentials.
-4. Record UTC start time, request IDs, affected question IDs, deployments, and decisions.
-5. Notify the incident owner and privacy/legal owner when personal data may be affected.
-
-## Triage and recovery
-
-- Query aggregate status distributions and operational health; never inspect or export raw device identifiers unnecessarily.
-- Determine whether accepted votes are affected. Do not silently delete or rewrite finalized snapshots.
-- Fix in staging, run database/security tests, deploy with rollback prepared, and re-run the health check.
-- Re-enable voting only after two-person approval and a documented validation result.
-- Publish a correction when integrity or published totals were materially affected.
-
-## Required quarterly drills
-
-1. **Kill switch:** disable voting, confirm `VOTING_DISABLED`, confirm reads continue, then restore with approval.
-2. **Secret compromise:** rotate Turnstile, fingerprint pepper strategy, monitor token, service credentials, and alert webhook as applicable. Rotation that changes identity derivation requires a migration plan—never improvise it during an incident.
-3. **CAPTCHA outage:** confirm fail-closed voting and accessible user messaging; do not bypass CAPTCHA globally without an explicit incident decision.
-4. **Alert delivery:** force an unhealthy health response and verify the primary and backup on-call destinations receive it.
-5. **Finalizer replay:** exercise delayed/duplicate execution in staging and verify one immutable snapshot.
-6. **Rollback:** deploy a deliberately failing staging function, roll back, and prove voting receipts remain idempotent.
-
-Each drill records date, environment, participants, evidence links, detection time, recovery time, failures, owner, and remediation deadline. A document is not a completed drill.
+Each exercise records environment, participants, UTC times, target/observed recovery, sanitized evidence, failures and remediation owner/due date. Run staging exercises before a production game day. After an incident, keep corrective work open until verified. Store detailed security evidence privately and publish only approved sanitized material.

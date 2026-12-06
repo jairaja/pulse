@@ -8,6 +8,11 @@ import { SUPPORTED_LANGUAGES } from '../lib/preferencesModel';
 import { usePreferences } from '../lib/preferences';
 import { useAuth } from '../lib/auth';
 import { useAppTheme, type ThemeColors, type ThemePreference } from '../lib/theme';
+import { AnalyticsPreferences } from '../lib/engagement';
+import { CommunityTools } from '../components/CommunityTools';
+import { useQuery } from '@tanstack/react-query';
+import { fetchCommunityRole } from '../lib/communityApi';
+import { useVotingPolicy } from '../lib/votingPolicy';
 import {
   checkSupabaseConnection,
   supabaseConfigurationError
@@ -29,6 +34,8 @@ export default function SettingsScreen() {
   const router = useRouter();
   const { preferences, status: preferenceStatus, set: setPreferences, retry: retryPreferences } = usePreferences();
   const { loading: authLoading, nickname, session } = useAuth();
+  const votingPolicy = useVotingPolicy();
+  const role = useQuery({ queryKey: ['pulse', 'settings-role', session?.user.id], queryFn: fetchCommunityRole, enabled: Boolean(session), meta: { persist: false } });
   const { colors, preference, resolvedTheme, setPreference } = useAppTheme();
   const styles = useMemo(() => createStyles(colors), [colors]);
   const [connection, setConnection] = useState<ConnectionState>(() =>
@@ -150,7 +157,31 @@ export default function SettingsScreen() {
               {session ? t("Manage account") : t("Sign in or create account")}
             </Text>
           </Pressable>
-          {!session ? <Text style={styles.note}>{t("Optional, always.")}</Text> : null}
+          {!session ? <Text style={styles.note}>{t(votingPolicy.data?.guestVotingEnabled === false
+            ? 'Sign-in is required to vote. Browsing stays available without an account.'
+            : 'Browsing is available without signing in. Participation follows the current service policy.')}</Text> : null}
+        </View>
+
+        <View style={styles.section}>
+          <Text style={styles.eyebrow}>{t('COMMUNITY AND ADMINISTRATION')}</Text>
+          <CommunityTools />
+          {role.data === 'admin' ? <>
+            <Pressable accessibilityRole="button" onPress={() => router.push('/announcement-admin')} style={styles.retryButton}><Text style={styles.retryButtonText}>{t('Manage Announcements')}</Text></Pressable>
+            <Pressable accessibilityRole="button" onPress={() => router.push('/engagement-admin')} style={styles.retryButton}><Text style={styles.retryButtonText}>{t('Engagement overview')}</Text></Pressable>
+          </> : null}
+        </View>
+
+        <View style={styles.section}>
+          <Text style={styles.eyebrow}>{t('OPTIONAL ENGAGEMENT ANALYTICS')}</Text>
+          <AnalyticsPreferences />
+        </View>
+
+        <View style={styles.section}>
+          <Text style={styles.eyebrow}>{t('POLICIES AND SUPPORT')}</Text>
+          {(['privacy', 'terms', 'delete-account', 'support'] as const).map(document => <Pressable key={document} accessibilityRole="button"
+            onPress={() => router.push({ pathname: '/policies', params: { document } })} style={styles.retryButton}>
+            <Text style={styles.retryButtonText}>{t(document === 'privacy' ? 'Privacy policy' : document === 'terms' ? 'Terms of use' : document === 'delete-account' ? 'Account deletion information' : 'Contact support')}</Text>
+          </Pressable>)}
         </View>
 
         <View style={styles.connectionCard}>

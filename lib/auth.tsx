@@ -33,6 +33,7 @@ type AuthContextValue = {
   sendEmailCode: (email: string) => Promise<AuthResult>;
   setNickname: (nickname: string) => Promise<AuthResult>;
   signOut: () => Promise<AuthResult>;
+  resetAfterDeletion: () => Promise<void>;
   verifyEmailCode: (email: string, token: string, importHistory: boolean, verify: (binding: string) => Promise<string>) => Promise<AuthResult>;
 };
 
@@ -248,6 +249,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   }, [reset]);
 
+  const resetAfterDeletion = useCallback(async () => {
+    active.current = null; pendingLogin.current = null;
+    await supabase?.auth.signOut({ scope: 'local' }).catch(() => undefined);
+    await reset();
+    setNotice('Your account deletion was requested. Pulse has reset on this device.');
+  }, [reset]);
+
   const value = useMemo<AuthContextValue>(
     () => ({
       notice, dismissNotice: () => setNotice(''),
@@ -258,9 +266,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       sendEmailCode,
       setNickname,
       signOut,
+      resetAfterDeletion,
       verifyEmailCode
     }),
-    [loading, nickname, notice, sendEmailCode, session, setNickname, signOut, verifyEmailCode]
+    [loading, nickname, notice, sendEmailCode, session, setNickname, signOut, resetAfterDeletion, verifyEmailCode]
   );
 
   return <AuthContext.Provider value={value}>{loading ? <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', padding: 24, gap: 16 }}>

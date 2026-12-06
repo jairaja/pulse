@@ -9,6 +9,10 @@ import { PreferencesProvider, usePreferences } from '../lib/preferences';
 import { AuthProvider, useAuth } from '../lib/auth';
 import { QueryProvider } from '../lib/query';
 import { AppThemeProvider, useAppTheme } from '../lib/theme';
+import { AnnouncementsProvider } from '../lib/announcements';
+import { AnalyticsProvider } from '../lib/engagement';
+import { AnnouncementCenter } from '../components/AnnouncementCenter';
+import { ParticipationGate } from '../components/ParticipationGate';
 
 export default function RootLayout() {
   return (
@@ -16,7 +20,11 @@ export default function RootLayout() {
       <AuthProvider>
         <PreferencesProvider>
           <AppThemeProvider>
-            <AppDrawer />
+            <AnnouncementsProvider>
+              <AnalyticsProvider>
+                <AppDrawer />
+              </AnalyticsProvider>
+            </AnnouncementsProvider>
           </AppThemeProvider>
         </PreferencesProvider>
       </AuthProvider>
@@ -34,6 +42,7 @@ function AppDrawer() {
     <View style={{ flex: 1, direction }}>
       <ReducedMotionConfig mode={preferences.reduceMotion ? ReduceMotion.Always : ReduceMotion.System} />
       <DailyCycleObserver />
+      <ParticipationGate />
       {notice ? <View style={{ backgroundColor: colors.activeSurface, padding: 14, paddingTop: 44, gap: 8 }}>
         <Text accessibilityLiveRegion="polite" style={{ color: colors.ink }}>{t(notice)}</Text>
         <Pressable accessibilityRole="button" onPress={dismissNotice} style={{ minHeight: 48 }}><Text style={{ color: colors.accent }}>{t('Dismiss')}</Text></Pressable>
@@ -53,7 +62,7 @@ function AppDrawer() {
           sceneStyle: { backgroundColor: colors.canvas }
         }}
       >
-        <Drawer.Screen name="index" options={{ drawerLabel: t('Today'), title: 'PULSE' }} />
+        <Drawer.Screen name="index" options={{ drawerLabel: t('Today'), title: 'PULSE', headerRight: () => <AnnouncementCenter /> }} />
         <Drawer.Screen
           name="past-results"
           options={{ drawerLabel: t('Past Results'), title: t('Past Results') }}
@@ -74,6 +83,14 @@ function AppDrawer() {
         />
         <Drawer.Screen name="ask-question" options={{ drawerItemStyle: { display: 'none' }, title: t('Ask a question') }} />
         <Drawer.Screen name="moderation" options={{ drawerItemStyle: { display: 'none' }, title: t('Pending questions') }} />
+        <Drawer.Screen name="community-safety" options={{ drawerItemStyle: { display: 'none' }, title: t('Community safety') }} />
+        <Drawer.Screen name="moderation-reports" options={{ drawerItemStyle: { display: 'none' }, title: t('Community reports') }} />
+        <Drawer.Screen name="admin-roles" options={{ drawerItemStyle: { display: 'none' }, title: t('Manage Moderators') }} />
+        <Drawer.Screen name="report-question" options={{ drawerItemStyle: { display: 'none' }, title: t('Report question') }} />
+        <Drawer.Screen name="announcement-admin" options={{ drawerItemStyle: { display: 'none' }, title: t('Manage Announcements') }} />
+        <Drawer.Screen name="engagement-admin" options={{ drawerItemStyle: { display: 'none' }, title: t('Engagement overview') }} />
+        <Drawer.Screen name="policies" options={{ drawerItemStyle: { display: 'none' }, title: t('Policies and support') }} />
+        <Drawer.Screen name="delete-account" options={{ drawerItemStyle: { display: 'none' }, title: t('Delete account') }} />
         <Drawer.Screen name="q/[kind]/[id]" options={{ drawerItemStyle: { display: 'none' }, title: 'PULSE' }} />
         <Drawer.Screen name="about" options={{ drawerLabel: t('About'), title: t('About PULSE') }} />
       </Drawer>

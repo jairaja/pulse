@@ -41,7 +41,7 @@ Keep security logs to the approved retention period (initial target: 14 days); r
 | Current question | Count differs from 1 after 00:15 UTC | Critical |
 | Finalization lag | Prior question remains live after 00:15 UTC | Critical |
 | Scheduler | Missing/disabled/wrong schedule, failed latest run, or no success in 24h15m | Critical |
-| Tomorrow's queue | No scheduled question | Warning |
+| Community queue | No eligible/open community questions to sustain the next selection | Warning |
 | Kill switch | Disabled/missing | Critical |
 | Telemetry | No events | Warning |
 | Monitor itself | Query/auth/telemetry failure | Critical |

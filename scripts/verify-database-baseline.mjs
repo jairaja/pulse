@@ -17,6 +17,12 @@ const expectedMigrations = [
   '202610240001_account_sessions_and_ownership.sql',
   '202610240002_brewing_journeys.sql',
   '202610240003_preferences_and_activity.sql',
+  '202612060001_account_deletion_and_vote_policy.sql',
+  '202612060002_community_safety_and_roles.sql',
+  '202612060003_announcements.sql',
+  '202612060004_insights_and_analytics.sql',
+  '202612060005_android_attestation.sql',
+  '202612060006_release_cleanup.sql',
 ];
 const migrationFiles = (await readdir(migrationsDirectory))
   .filter((file) => file.endsWith('.sql'))

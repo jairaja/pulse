@@ -1,3 +1,5 @@
+import { legalResponse } from './legal.mjs';
+
 const LANGUAGES = new Set([
   "en",
   "zh-Hans",
@@ -364,6 +366,12 @@ export async function api(request, env, fetcher = fetch, clock = Date.now) {
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
+    const policy = legalResponse(request, env);
+    if (policy) {
+      const headers = new Headers(policy.headers);
+      for (const [key, value] of Object.entries(SECURITY)) headers.set(key, value);
+      return new Response(policy.body, { status: policy.status, headers });
+    }
     if (url.pathname.startsWith("/api/")) {
       // Public, canonical URL cache only. Incoming Authorization/cookies are neither used nor forwarded.
       const key = new Request(url.href, { method: "GET" });

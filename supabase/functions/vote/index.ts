@@ -1,4 +1,5 @@
 import { createClient } from 'npm:@supabase/supabase-js@2';
+import { AttestationError, verifyAndroidAttestation } from '../_shared/attestation.ts';
 
 const jsonHeaders = { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' };
 const respond = (body: unknown, status = 200) =>
@@ -79,6 +80,7 @@ Deno.serve(async (request) => {
     questionId?: unknown;
     choice?: unknown;
     idempotencyKey?: unknown;
+    attestation?: unknown;
   };
   try { payload = await request.json(); } catch { return respond({ error: 'Invalid JSON.' }, 400); }
   if (
@@ -155,6 +157,17 @@ Deno.serve(async (request) => {
     return respond({ error: 'Human verification failed.', code: 'CAPTCHA_REQUIRED', requestId }, 403);
   }
 
+  try {
+    await verifyAndroidAttestation(admin,payload as Record<string,unknown>,'vote',expectedBinding,deviceFingerprintHash,accountId,sessionId);
+  } catch (error) {
+    if (error instanceof AttestationError) {
+      audit('vote_rejected',requestId,{reason:'attestation',code:error.code});
+      return respond({error:error.message,code:error.code,requestId},error.status);
+    }
+    audit('vote_rejected',requestId,{reason:'attestation_unavailable'});
+    return respond({error:'Device verification is unavailable. Please try again.',code:'DEVICE_ATTESTATION_UNAVAILABLE',requestId},503);
+  }
+
   const registration = await admin.rpc('register_installation', {
     p_credential: payload.credential,
     p_account_id: accountId,
@@ -175,6 +188,8 @@ Deno.serve(async (request) => {
   });
   if (error) {
     audit('vote_failed', requestId, { code: error.code });
+    if (error.message==='AUTH_REQUIRED') return respond({status:'AUTH_REQUIRED'});
+    if (error.message==='This question is unavailable for safety review.') return respond({error:'This question is unavailable for safety review.',code:'QUESTION_UNAVAILABLE',requestId},403);
     return respond({ error: 'Vote could not be processed.', requestId }, 400);
   }
   const result = Array.isArray(data) ? data[0] : data;
