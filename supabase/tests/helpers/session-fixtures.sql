@@ -5,6 +5,8 @@ begin
  for u in select id from auth.users where email_confirmed_at is not null loop
   d:=public.register_installation(u.id::text,null,encode(extensions.digest(convert_to(u.id::text,'utf8'),'sha256'),'hex'));
   insert into private.account_sessions values(u.id,u.id,d,clock_timestamp(),clock_timestamp()) on conflict do nothing;
+  insert into private.community_rules_acceptances(user_id,version)
+    select u.id,version from private.community_rules_versions where active on conflict do nothing;
  end loop;
 end $$;
 create function pg_temp.test_user(p_user text) returns text language plpgsql as $$ begin

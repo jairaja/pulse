@@ -9,6 +9,7 @@ function client() {
   const calls = [];
   class PulseApiError extends Error { constructor(message, code) { super(message); this.code = code; } }
   const dependencies = { PulseApiError, supabaseConfigurationError: null,
+    trackEngagement: () => undefined,
     getInstallationCredential: async () => 'credential', collectClientDeviceEvidence: async () => ({ platform: 'ios' }),
     invokeAction: async (name, args) => { calls.push({ name, args }); if(response.error) throw new Error(response.error.message); return response.data; },
     supabase: { rpc: async (name, args) => { calls.push({ name, args }); return response; } } };

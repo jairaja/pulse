@@ -16,6 +16,7 @@ import { localGeneration, writeLocal } from '../lib/localReset';
 import { prepareAction } from '../lib/actionVerification';
 import { normalizeQuestion, questionLength } from '../lib/questionText';
 import { openQuestion } from '../lib/publicQuestions';
+import { CommunityRulesNotice, useCommunityRulesStatus } from '../components/CommunityRulesNotice';
 
 type Suggestion = { id: string; question_text: string; destination: string };
 export default function AskQuestionScreen() {
@@ -25,6 +26,7 @@ export default function AskQuestionScreen() {
 function AskForm({ userId }: { userId?: string }) {
   const { t, direction } = useI18n(); const { colors } = useAppTheme(); const router = useRouter(); const cache = useQueryClient();
   const allowance = useQuery({ queryKey: ['pulse', 'community', userId, 'allowance'], queryFn: fetchBrewingAllowance, enabled: Boolean(userId), staleTime: 0, meta: { persist: false } });
+  const rules = useCommunityRulesStatus(userId);
   const [generation] = useState(localGeneration);
   const human = useHumanCheck(); const [draft, setDraft] = useState(''); const [ready, setReady] = useState(false);
   const [debounced, setDebounced] = useState(''); const [error, setError] = useState(''); const [busy, setBusy] = useState(false);
@@ -35,7 +37,7 @@ function AskForm({ userId }: { userId?: string }) {
     queryFn: async ({ signal }) => { const { data, error } = await supabase!.rpc('search_public_questions', { p_query: debounced, p_limit: 6 }).abortSignal(signal);
       if (error) throw new Error('Suggestions are unavailable.'); return data as Suggestion[]; }, meta: { persist: false } });
   async function submit() {
-    if (!userId || busy || !allowance.data || allowance.isError || allowance.data.submittedQuestionId) return; setBusy(true); setError('');
+    if (!userId || busy || !rules.data?.rules_accepted || !allowance.data || allowance.isError || allowance.data.submittedQuestionId) return; setBusy(true); setError('');
     const text = normalizeQuestion(draft);
     try {
       if (questionLength(text) < 1 || questionLength(text) > 180) throw new Error('Keep your question to 180 characters.');
@@ -54,6 +56,7 @@ function AskForm({ userId }: { userId?: string }) {
       <Pressable accessibilityRole="button" accessibilityLabel={t('Back to Brewing')} onPress={() => router.back()} style={{ minHeight: 48, justifyContent: 'center' }}><Text style={{ color: colors.accent }}>‹ {t('Brewing Questions')}</Text></Pressable>
       <Text accessibilityRole="header" style={{ color: colors.ink, fontSize: 28 }}>{t('Ask a question')}</Text>
       {!userId ? <Text style={{ color: colors.body }}>{t('Sign in to ask a question')}</Text> : <>
+        <CommunityRulesNotice userId={userId} />
         {allowance.data?.submittedQuestionId ? <Text style={{ color: colors.accent }}>{t('Your question has been submitted today.')}</Text> : null}
         {allowance.isError ? <Pressable accessibilityRole="button" onPress={() => void allowance.refetch()}><Text style={{ color: colors.accent }}>{t('Retry')}</Text></Pressable> : null}
         <Text style={{ color: colors.body }}>{t('Ask one clear question people can answer YES or NO. One submission per UTC day; your allowance resets at 00:00 UTC.')}</Text>
@@ -70,7 +73,7 @@ function AskForm({ userId }: { userId?: string }) {
         </Pressable>) : null}
         {suggestions.isError ? <Text style={{ color: colors.muted }}>{t('Suggestions are unavailable. You can still submit your question.')}</Text> : null}
         {error ? <Text accessibilityLiveRegion="polite" style={{ color: colors.error }}>{t(error)}</Text> : null}
-        <Pressable accessibilityRole="button" disabled={busy || !ready || !allowance.data || allowance.isError || Boolean(allowance.data.submittedQuestionId) || !draft.trim() || questionLength(draft) > 180} onPress={() => void submit()}
+        <Pressable accessibilityRole="button" disabled={busy || !ready || !rules.data?.rules_accepted || !allowance.data || allowance.isError || Boolean(allowance.data.submittedQuestionId) || !draft.trim() || questionLength(draft) > 180} onPress={() => void submit()}
           style={{ backgroundColor: colors.primary, padding: 18, borderRadius: 16, minHeight: 52 }}><Text style={{ color: colors.onPrimary }}>{t(busy ? 'Submitting…' : 'Submit for review')}</Text></Pressable>
       </>}
     </ScrollView>{human.element}

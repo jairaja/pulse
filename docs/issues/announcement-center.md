@@ -1,5 +1,8 @@
 # Multilingual in-app announcements for guests and accounts
 
+6 December implementation update: this feature is now authorized for initial release and implemented in the release branch. See [current deployment/permissions](../release/README.md). The older design below is context; hosted/native tests, reviewed translations and owner setup remain release gates.
+
+
 Design/specification only. Do not implement the app, announcement database, publisher or jobs in the language/preferences change. This is separate from FCM/APNs push delivery (T12): checking on open/foreground and manual refresh is sufficient.
 
 Recommended UX:

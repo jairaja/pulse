@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "commit": "REPLACE_WITH_EXACT_RELEASE_COMMIT_SHA",
+  "releaseTogether": true,
+  "android": { "playBuild": "" },
+  "ios": { "testFlightBuild": "" },
+  "checks": {
+    "hostedP0Acceptance": { "passed": false, "evidence": "", "reviewer": "", "reviewedAt": "" },
+    "hostedMidnightRollover": { "passed": false, "evidence": "", "reviewer": "", "reviewedAt": "" },
+    "deletionAndRetention": { "passed": false, "evidence": "", "reviewer": "", "reviewedAt": "" },
+    "privacyAudienceAndAge": { "passed": false, "evidence": "", "reviewer": "", "reviewedAt": "" },
+    "dependencySecurityReview": { "passed": false, "evidence": "", "reviewer": "", "reviewedAt": "" },
+    "moderationAndSupport": { "passed": false, "evidence": "", "reviewer": "", "reviewedAt": "" },
+    "staticLanguageReview": { "passed": false, "evidence": "", "reviewer": "", "reviewedAt": "" },
+    "questionTranslationReview": { "passed": false, "evidence": "", "reviewer": "", "reviewedAt": "" },
+    "backupRestoreAndRollback": { "passed": false, "evidence": "", "reviewer": "", "reviewedAt": "" },
+    "signedAndroidPhysicalAcceptance": { "passed": false, "evidence": "", "reviewer": "", "reviewedAt": "" },
+    "playIntegrityProductionVerdict": { "passed": false, "evidence": "", "reviewer": "", "reviewedAt": "" },
+    "signedIosPhysicalAcceptance": { "passed": false, "evidence": "", "reviewer": "", "reviewedAt": "" },
+    "iosAppAttestProductionVerdict": { "passed": false, "evidence": "", "reviewer": "", "reviewedAt": "" },
+    "storePrivacyDeclarations": { "passed": false, "evidence": "", "reviewer": "", "reviewedAt": "" },
+    "jointPublicationApproval": { "passed": false, "evidence": "", "reviewer": "", "reviewedAt": "" }
+  }
+}

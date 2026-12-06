@@ -4,6 +4,7 @@ import { ActivityIndicator, Pressable, ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { AccountPrompt } from '../components/AccountPrompt';
+import { MyPulseInsights } from '../components/MyPulseInsights';
 import { useAuth } from '../lib/auth';
 import { AppText as Text, useI18n } from '../lib/i18n';
 import { guestAnswers } from '../lib/localHistory';
@@ -49,6 +50,7 @@ function Activity({ userId }: { userId?: string }) {
     <Text accessibilityRole="header" style={{ color: colors.ink, fontSize: 30 }}>{t('My Pulse')}</Text>
     <Text style={{ color: colors.body }}>{t(userId ? 'Your answers, questions and community support.' : 'On this device. Guest history stays here until you create an account and choose to add it.')}</Text>
     {userId ? <>
+      <MyPulseInsights userId={userId} />
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12 }}>{(['answers', 'upvotes', 'questions'] as const).map(value => <Pressable key={value} accessibilityRole="button" accessibilityState={{ selected: kind === value }} onPress={() => setKind(value)} style={button}>
         <Text style={{ color: kind === value ? colors.accent : colors.ink }}>{t(value === 'answers' ? 'Answered' : value === 'upvotes' ? 'Upvoted' : 'Asked')} · {stats?.[value] ?? '—'}</Text>
       </Pressable>)}</View>

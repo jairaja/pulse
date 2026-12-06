@@ -13,15 +13,17 @@ const binding=(session,purpose,target)=>createHash('sha256').update(JSON.stringi
 function fixture() {
  let handler,verified, providerDown=false; const calls=[],tokens=new Set();
  const client={auth:{getUser:async()=>({data:{user:{id:'verified-user',email_confirmed_at:'2026-10-24T00:00:00Z'}},error:null})},
-  rpc:async(name,args)=>{calls.push({name,args});return {data:name==='accept_brewing_submission'?'question-id':{id:args.p_submission,status:'ACCEPTED'},error:null};}};
+  rpc:async(name,args)=>{if(name==='get_device_attestation_server_policy')return{data:{android_mode:'off'},error:null};calls.push({name,args});return {data:name==='accept_brewing_submission'?'question-id':{id:args.p_submission,status:'ACCEPTED'},error:null};}};
  const globals={Deno:{env:{get:k=>env.get(k)},serve:cb=>{handler=cb;}},fetch:async()=>{
   if(providerDown)throw new Error('Private upstream details');
   if(tokens.has(body.captchaToken)) return Response.json({success:false});tokens.add(body.captchaToken);
   return Response.json({success:true,action:'pulse-vote',hostname:'verify.example.test',cdata:verified,challenge_ts:new Date().toISOString()});
  }};
  const security=edgeModule('_shared/security.ts',{'npm:@supabase/supabase-js@2':{createClient:()=>client},'npm:unicode-segmenter@0.17.3/grapheme':{countGraphemes}},globals);
+ const play=edgeModule('_shared/playIntegrity.ts',{}, {...globals,btoa});
+ const attestation=edgeModule('_shared/attestation.ts',{'./security.ts':security,'./playIntegrity.ts':play},globals);
  return {security,calls,tokens,globals,setBinding:value=>{verified=value;},outage:()=>{providerDown=true;},
-  load:file=>{edgeModule(file,{'../_shared/security.ts':security},globals);return value=>handler(new Request('https://test/function',{
+  load:file=>{edgeModule(file,{'../_shared/security.ts':security,'../_shared/attestation.ts':attestation},globals);return value=>handler(new Request('https://test/function',{
    method:'POST',headers:{Authorization:`Bearer header.${Buffer.from(JSON.stringify({session_id:sid})).toString('base64url')}.signature`},body:JSON.stringify(value)}));}};
 }
 test('action proof binds purpose, verified session, target, consent and request ID; token is single use',async()=>{

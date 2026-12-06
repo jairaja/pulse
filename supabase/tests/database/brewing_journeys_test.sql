@@ -8,6 +8,9 @@ select public.register_installation(repeat('u',64),null,repeat('4',64));
 insert into private.account_sessions(account_id,session_id,installation_id,started_at,last_active_at)
 select u.id,case when u.id='25000000-0000-4000-8000-000000000101' then '25000000-0000-4000-8000-000000000201'::uuid else '25000000-0000-4000-8000-000000000202'::uuid end,i.id,now(),now()
 from auth.users u cross join public.installations i where u.id in ('25000000-0000-4000-8000-000000000101','25000000-0000-4000-8000-000000000102') and i.device_fingerprint_hash=repeat('4',64);
+-- Legacy intake assertions start after the separately tested rules/age declaration gate.
+insert into private.community_rules_acceptances(user_id,version)
+select u.id,r.version from auth.users u cross join private.community_rules_versions r where r.active;
 insert into public.questions(question_text,asked_on,status) values('Keep existing question live?',(now() at time zone 'utc')::date,'live');
 insert into public.question_submissions(id,author_id,question_text,submitted_on,created_at,status,published_at) values
  ('25000000-0000-4000-8000-000000000001','25000000-0000-4000-8000-000000000101','Should parks be greener?',(now() at time zone 'utc')::date-2,now()-interval '2 days','open',now()-interval '2 days'),

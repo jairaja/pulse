@@ -1,5 +1,8 @@
 # [Feature] Moderator removal and Admin role/Announcements management
 
+6 December implementation update: Admin-only Moderator management, member reporting/blocking and staff review are now implemented for review. Announcements are included. See [current role matrix and bootstrap](../release/README.md). No application role can nominate/schedule tomorrow's question.
+
+
 Current approved implementation and deployment: [product journeys rollout](../product-journeys-rollout.md). The owner chose a checked signup-import checkbox, no blanket waiting period, and one upvote per account/device/UTC day. Earlier comparison proposals below are superseded for that scope.
 
 

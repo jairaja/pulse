@@ -1,5 +1,8 @@
 # T17 — Server-verified Play Integrity and App Attest: implementation and owner setup
 
+6 December implementation update: [Android Standard Play Integrity code and owner setup](../android-attestation-rollout.md) are prepared. Real Play verification is pending. iOS App Attest is not yet implemented and remains a blocker for simultaneous store release; do not treat a client platform flag as an exemption.
+
+
 Status: planned; Android ID/IDFV, receipt recovery and database uniqueness are intermediate controls, not attestation. This issue extends the existing T17 requirement rather than creating another competing security policy.
 
 ## Work the coding agent can implement

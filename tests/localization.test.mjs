@@ -6,12 +6,15 @@ import ts from 'typescript';
 const read = path => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
 const locales = ['en', 'zh-Hans', 'hi', 'es', 'ar', 'fr', 'bn', 'pt', 'ru', 'ur'];
 const source = JSON.parse(read('lib/locales/en.json'));
+const pending = JSON.parse(read('lib/locales/pending-release.json')).languages;
 const parameters = value => [...value.matchAll(/\{(\w+)\}/g)].map(match => match[1]).sort();
 
-test('all ten catalogs have complete messages and preserve interpolation parameters', () => {
+test('catalogs preserve translations and expose all pending release fallback messages explicitly', () => {
   for (const locale of locales) {
     const catalog = JSON.parse(read(`lib/locales/${locale}.json`));
-    assert.deepEqual(Object.keys(catalog).sort(), Object.keys(source).sort(), locale);
+    const missing = Object.keys(source).filter(key => !Object.hasOwn(catalog, key)).sort();
+    assert.deepEqual(missing, pending[locale] ?? [], `${locale}: missing translations must be explicitly tracked and block release`);
+    assert.ok(Object.keys(catalog).every(key => Object.hasOwn(source, key)), `${locale}: unknown catalog key`);
     for (const [key, value] of Object.entries(catalog)) {
       assert.ok(value.trim().length > 0, `${locale}: ${key}`);
       assert.deepEqual(parameters(value), parameters(key), `${locale}: ${key}`);

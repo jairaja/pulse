@@ -1,6 +1,4 @@
-import { serve } from 'https://deno.land/std@0.224.0/http/server.ts';
-
-serve(async () => {
+Deno.serve(async () => {
   // TODO: pull today question text then trigger FCM topic: pulse_daily.
   return new Response(
     JSON.stringify({

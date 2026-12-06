@@ -1,7 +1,12 @@
 import { useI18n, AppText as Text } from '../lib/i18n';
+import { ShareQuestion } from '../components/ShareQuestion';
 import { type ReactNode, useEffect, useMemo, useState } from 'react';
 import { ActivityIndicator, AppState, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+
+import { useRouter } from 'expo-router';
+import { useAuth } from '../lib/auth';
+import { useVotingPolicy } from '../lib/votingPolicy';
 
 import { YesterdayResult } from '../components/YesterdayResult';
 import { AccountPrompt } from '../components/AccountPrompt';
@@ -25,6 +30,10 @@ function TodayQuestionScreen({ today }: { today: ReturnType<typeof useTodayQuest
   const { colors } = useAppTheme();
   const styles = useMemo(() => createStyles(colors), [colors]);
   const connectivity = useConnectivity();
+  const router = useRouter();
+  const { session } = useAuth();
+  const policy = useVotingPolicy();
+  const requiresSignIn = !session && policy.data?.guestVotingEnabled === false;
   const question = today.data;
   const storedReceipt = useVoteReceipt(question?.id);
   const vote = useSubmitVote(question?.id);
@@ -54,6 +63,7 @@ function TodayQuestionScreen({ today }: { today: ReturnType<typeof useTodayQuest
   const receipt = vote.data ?? storedReceipt.data;
   const voteDisabled =
     !isCurrentQuestion ||
+    policy.isPending || policy.isError || requiresSignIn ||
     today.isFetching ||
     !connectivity.determined ||
     !connectivity.online ||
@@ -112,6 +122,7 @@ function TodayQuestionScreen({ today }: { today: ReturnType<typeof useTodayQuest
             <View style={styles.questionArea}>
               <Text style={styles.date}>{`${t(isCurrentQuestion ? 'Today' : 'Last downloaded')} · ${formatQuestionDate(question.askedOn, locale)}`}</Text>
               <Text style={styles.question}>{question.questionText}</Text>
+              <ShareQuestion kind="question" id={question.id} text={question.questionText} />
               {question.sponsored ? <Text style={styles.sponsored}>{t("SPONSORED QUESTION")}</Text> : null}
               <Text style={styles.stateBody}>{t("Daily voting: 00:00 UTC to the next 00:00 UTC.")}</Text>
             </View>
@@ -125,7 +136,7 @@ function TodayQuestionScreen({ today }: { today: ReturnType<typeof useTodayQuest
                 <Text style={styles.receiptId}>{t('Receipt: {id}', { id: receipt.receiptId.slice(0, 8).toUpperCase() })}</Text>
                 <AccountPrompt
                   action={t("Keep this vote")}
-                  body={t("Sign in so server-confirmed votes can follow you after secure history sync launches.")}
+                  body={t("Create an account and choose to add earlier votes from this device. Existing-account login restores only its saved history.")}
                   source="vote-receipt"
                   title={t("Keep your Pulse")}
                 />
@@ -146,6 +157,15 @@ function TodayQuestionScreen({ today }: { today: ReturnType<typeof useTodayQuest
                 ) : !connectivity.online ? (
                   <Text accessibilityLiveRegion="polite" style={styles.offline}>{t("You’re offline. Previously downloaded content remains available, but voting requires a connection.")}</Text>
                 ) : null}
+                {requiresSignIn ? <View accessibilityLiveRegion="polite" style={{ gap: 12 }}>
+                  <Text style={styles.stateBody}>{t(policy.data?.message ?? 'Sign in with your verified email to vote. You can still browse and share questions.')}</Text>
+                  <Pressable accessibilityRole="button" onPress={() => router.push('/account')} style={styles.retryButton}>
+                    <Text style={styles.retryText}>{t('Sign in to vote')}</Text>
+                  </Pressable>
+                </View> : policy.isError ? <>
+                  <Text style={styles.error}>{t('Voting policy is unavailable. Please try again.')}</Text>
+                  <RetryButton label={t('Try again')} onPress={() => void policy.refetch()} styles={styles} />
+                </> : null}
                 <View style={styles.buttonRow}>
                   <VoteButton
                     disabled={voteDisabled}

@@ -1,5 +1,8 @@
 # Deployment status
 
+For the 6 December initial-release extension, follow [the hosted-test deployment guide](release/README.md) after the base setup below. It includes the six new migrations, function deploys, deletion retries, role bootstrap, Announcements and the joint Android/iOS launch gates.
+
+
 No mobile-store deployment is part of the current step. Both reviewed Supabase migrations must be
 deployed before the connected Today, Past Results, and voting flows can pass.
 
