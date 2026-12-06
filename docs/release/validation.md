@@ -4,7 +4,7 @@ Repository branch: `feat/initial-release-completion`, based on main `477b063`. T
 
 | Check | Observed result |
 |---|---|
-| Application Node suite | 55 tests pass |
+| Application Node suite | 57 tests pass, including SQL packaging regression checks |
 | TypeScript and Expo lint | Pass; hook/purity rules retained |
 | Expo SDK dependency alignment | Pass on SDK 57 patch versions |
 | Expo Doctor | 21/21 pass; valid splash config-plugin replaces removed root splash field |
@@ -39,3 +39,7 @@ The suggested `npm audit fix --force` proposes a breaking Expo downgrade/SDK swi
 ## Pending owner/provider evidence
 
 Use [the launch checklist](launch-checklist.md) and `evidence.example.json`. Pending: real individual operator name/policy approval and age/audience review; support inbox and no-app deletion process; hosted deletion/retention/backup/rollover/monitoring drills; moderation service dispatch and multilingual policy evaluation; new static/content translation review; real Play verification and iOS App Attest implementation; signed physical-device testing; store enrolment/approval and coordinated public publication. Code + email sign-in links remain deferred in T22.
+
+## SQL runner packaging correction
+
+The initial GitHub database run exposed that Supabase CLI mounts selected SQL suites without their sibling helper directory. Eight suites could not resolve `\ir ../helpers/session-fixtures.sql` and exited before assertions. The workflow now expands relative includes into 17 self-contained generated suites before calling the same Supabase pg_prove runner. Regression tests reject missing, escaping and cyclic includes, remove stale output and compare expanded source. All 400 SQL assertions also pass from a directory containing only those generated suites in isolated PostgreSQL. This packaging validation does not replace the full Supabase GitHub job.

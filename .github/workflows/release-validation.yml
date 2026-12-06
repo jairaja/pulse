@@ -70,7 +70,9 @@ jobs:
           printf '\n[db.seed]\nenabled = false\n' >> supabase/config.toml
           npx --yes supabase@2 db reset --local
       - name: Run actual SQL assertions
-        run: npx --yes supabase@2 test db supabase/tests/database/*.sql
+        run: |
+          node scripts/prepare-database-tests.mjs
+          npx --yes supabase@2 test db supabase/tests/.generated/*.sql
       - name: Stop disposable services
         if: always()
         run: npx --yes supabase@2 stop --no-backup
