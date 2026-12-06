@@ -1,0 +1,76 @@
+name: Application, website and database validation
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  application:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - run: npm run test:security
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm run verify:dependencies
+      - run: npm run verify:typecheck-scope
+      - run: npm run verify:client-config
+      - run: npm run verify:database
+      - run: npm run verify:operations
+      - run: npm run verify:localization
+      - name: Check Edge Functions
+        run: npx --yes deno@2 check supabase/functions/*/index.ts
+  website:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: website
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: website/package-lock.json
+      - run: npm ci --ignore-scripts
+      - run: npm test
+      - run: npm run build
+      - run: npx wrangler deploy --dry-run
+        env:
+          WRANGLER_SEND_METRICS: 'false'
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:browser
+  database:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '24'
+      - name: Start disposable local Supabase
+        run: npx --yes supabase@2 start
+      - name: Apply complete migration chain in disposable local project
+        run: |
+          # Tests build their own transactional fixtures; do not mix development seed rows in.
+          printf '\n[db.seed]\nenabled = false\n' >> supabase/config.toml
+          npx --yes supabase@2 db reset --local
+      - name: Run actual SQL assertions
+        run: npx --yes supabase@2 test db supabase/tests/database/*.sql
+      - name: Stop disposable services
+        if: always()
+        run: npx --yes supabase@2 stop --no-backup

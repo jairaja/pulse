@@ -1,0 +1,118 @@
+{
+  "version": "2026-12-06",
+  "sourceLanguage": "en",
+  "documents": {
+    "privacy": {
+      "title": "Privacy policy",
+      "summary": "How Pulse handles account, participation, security and optional analytics data.",
+      "sections": [
+        {
+          "heading": "Who operates Pulse",
+          "body": "The operator identity, effective date and contact address displayed with this policy identify the party responsible for Pulse. Contact that address about privacy, access, correction or deletion requests. Rights and obligations depend on the applicable law."
+        },
+        {
+          "heading": "Data used to provide Pulse",
+          "body": "Pulse processes account email and authentication records, account preferences and history, submitted question text, votes and upvotes, moderation reports, blocks and decisions, and Announcement read state where applicable. Guest participation uses local app storage and server-side security records. Guest access does not make every server record anonymous."
+        },
+        {
+          "heading": "Security and duplicate prevention",
+          "body": "Pulse uses installation credentials, a server-protected hash derived from device signals, account/session associations, request identifiers, human-verification outcomes and, when enabled, platform-integrity verdicts to protect participation and enforce limits. These are security signals, not proof of a unique human or a permanent hardware identity. The app does not infer country of residence from a phone locale or IP address."
+        },
+        {
+          "heading": "Public content and results",
+          "body": "Published questions, public Announcements and finalized aggregate results can be viewed and shared by other people without signing in. Pulse does not intentionally include a person's email, device identifier or private vote history in a public share. Screenshots, social previews and reports downloaded by others cannot be recalled by deleting an account."
+        },
+        {
+          "heading": "Service providers",
+          "body": "Supabase supplies hosted database and authentication services; the configured email provider, such as Resend, delivers authentication messages; Cloudflare supplies website and human-verification services. Android integrity verification uses Google when enabled. If AI moderation or translation is enabled, the submitted text needed for that task is processed by the configured AI provider. These providers may process network/security metadata under their terms and the operator's configuration. Contact the operator for the applicable service-provider and international-transfer information."
+        },
+        {
+          "heading": "Optional engagement analytics",
+          "body": "Engagement analytics is optional and starts disabled until the user opts in. Its purpose is to understand navigation, successful/failed journeys and time actively using foreground screens. Analytics must not include account email, device fingerprints, ballot choices, question drafts, keystrokes or arbitrary personal text. The app's analytics control explains the current collection and allows withdrawal. Security and operational logs needed to run the service are separate from optional engagement analytics."
+        },
+        {
+          "heading": "Deletion and retention",
+          "body": "Deleting an account removes the Auth account, account history/preferences and account associations, and removes its unselected submissions through the supported deletion process. Accepted daily votes and finalized results are preserved without that account ownership so deleting an account cannot rewrite an existing result. Selected public daily questions can remain unattributed. Same-day device/question protection remains until the next 00:00 UTC, so deletion does not grant a second vote from that recognized device. The deletion and maintenance process also compacts finalized vote/device links after 30 days, removes unreferenced inactive registrations after 180 days subject to active-reference guards, and scrubs completed deletion-job account identity with job removal after 30 days. Retention can be adjusted where applicable law requires it; contact the operator for privacy requests and legally required exceptions."
+        },
+        {
+          "heading": "Local data and your choices",
+          "body": "App logout/reset clears local account history, drafts, preferences and cached account state while preserving the server safeguards described above. Reinstalling or clearing storage is not account deletion. Website display preferences are stored in the browser. The website has no account login or advertising tracker. To request deletion without an installed app, use the deletion page's verified support contact; ownership must be verified before a request is fulfilled."
+        },
+        {
+          "heading": "Children, changes and questions",
+          "body": "Pulse is intended for people aged {{ minimumAge }} and over. A self-attested age statement is not identity or age verification and does not remove safeguards that apply to younger users, including 16–17-year-olds. Material changes to processing or these disclosures will be reviewed and dated, with appropriate notice. Contact the operator about the policy or the handling of a younger user's data."
+        }
+      ]
+    },
+    "terms": {
+      "title": "Terms and community rules",
+      "summary": "Participation rules and the boundaries of the Pulse service.",
+      "sections": [
+        {
+          "heading": "Using Pulse",
+          "body": "Pulse provides a daily YES/NO question, public finalized results and a community question queue. The operator identified above supplies the service. You must meet the published minimum age of {{ minimumAge }} and review these terms and the privacy policy before participating. Applicable statutory consumer and privacy rights continue to apply."
+        },
+        {
+          "heading": "Accounts and participation",
+          "body": "Keep control of your email inbox and do not share login codes. The service allows one active account session at a time. Daily questions run from 00:00 UTC to the next 00:00 UTC. Account and recognized-device limits are checked on the server. Guest daily voting may be enabled or disabled through the published service policy. Submitting or supporting Brewing questions requires verified sign-in and the applicable community-rule acceptance."
+        },
+        {
+          "heading": "Community content",
+          "body": "Submit clear yes-or-no questions. Do not submit unlawful threats, targeted harassment, hateful abuse, sexual exploitation, personal contact details or other people's private information, spam, impersonation or attempts to manipulate participation. Do not evade account/device limits with modified clients or automation. Question safety rules and reporting categories may be updated through a versioned acceptance process."
+        },
+        {
+          "heading": "Review, reports and blocking",
+          "body": "Submissions can remain private pending safety review. Moderators can review reports and remove inappropriate candidates with an audited reason; Admins manage Moderator permissions and Announcements. Publication does not guarantee selection or endorse the statement. Use the report/block controls for unsafe content and the support contact for urgent concerns or review requests. Automated safety tools can make mistakes and do not replace accountable human review."
+        },
+        {
+          "heading": "Results and sharing",
+          "body": "Results describe participating Pulse users, not a representative estimate of a country's or the world's population. Accepted votes cannot be changed or duplicated by deleting an account. You retain rights you hold in your submissions and permit the operator to process, review, translate, display and share them as necessary to provide the service, subject to the privacy/deletion policy and applicable law. Do not share content you lack permission to provide."
+        },
+        {
+          "heading": "Availability and account closure",
+          "body": "Provider outages, maintenance or safety controls may temporarily prevent participation. A vote or submission is accepted only after server confirmation. You can request account deletion through the supported in-app or verified support process. Safety enforcement must be proportionate to the rules and applicable law. Nothing in these terms removes rights that cannot lawfully be excluded."
+        }
+      ]
+    },
+    "delete-account": {
+      "title": "Delete your Pulse account",
+      "summary": "Request account deletion in the app or contact support without reinstalling it.",
+      "sections": [
+        {
+          "heading": "Delete in the app",
+          "body": "Open Account, choose Delete account, and follow the confirmation, recent-sign-in and human-verification steps. Saved account history, preferences and account access are removed through the deletion process. If processing is interrupted, the server keeps a durable job so deletion can be completed safely. A sole Admin must arrange a successor through the supported ownership process before closing the operator account."
+        },
+        {
+          "heading": "Request deletion without the app",
+          "body": "Use the Request account deletion email link below from your account email address. Include that you want the Pulse account and associated account data deleted. Do not send passwords, OTPs, identity documents or device identifiers in the initial request. Support must verify ownership through an appropriate secure process before fulfilling it; the displayed email address must be an attended inbox, not merely an outgoing SMTP sender."
+        },
+        {
+          "heading": "What is removed and what remains",
+          "body": "Auth account, private history/preferences and account associations are removed. Unselected personal submissions are removed. Accepted deidentified votes, finalized aggregate results and selected public daily-question content remain so deleting an account does not rewrite other participants' results. Same-day recognized-device voting/upvote protection remains until the next 00:00 UTC. See Privacy policy for the reviewed retention and cleanup schedule, operational records and lawful exceptions. Existing shared downloads or third-party copies cannot be recalled."
+        },
+        {
+          "heading": "Logout is different",
+          "body": "Logging out clears local account data on that device but preserves your server account for a future login. Uninstalling the app does not submit an account deletion request. An email address can be registered again after completed deletion, but retained same-day device safeguards still apply."
+        }
+      ]
+    },
+    "support": {
+      "title": "Pulse support",
+      "summary": "Help with access, participation, community safety and privacy requests.",
+      "sections": [
+        {
+          "heading": "Contact the operator",
+          "body": "Use the support address displayed on this page. Describe the affected screen, app/build version, device/OS, UTC time and the safe error message or request reference. Do not send OTPs, bearer tokens, SMTP keys, passwords or private device identifiers. For account requests, support must verify ownership rather than trust a claimed sender address alone."
+        },
+        {
+          "heading": "Community safety",
+          "body": "Use the in-app Report control for a published question and Block to stop seeing further content from that contributor where supported. Reports are private to the review team. Support can receive escalation or review requests, but this contact is not an emergency service."
+        },
+        {
+          "heading": "Account deletion and privacy",
+          "body": "The Delete account page explains the in-app and no-app request paths. Use the displayed support contact to make an ownership-verified privacy or deletion request."
+        }
+      ]
+    }
+  }
+}

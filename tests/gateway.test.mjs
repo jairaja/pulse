@@ -3,6 +3,7 @@ import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import ts from 'typescript';
+import { edgeModule } from './helpers/edge.mjs';
 
 test('actual gateway handler: fail closed, no writes before verification, strict responses, safe logs', async () => {
   const env = new Map(Object.entries({
@@ -26,6 +27,7 @@ test('actual gateway handler: fail closed, no writes before verification, strict
   globalThis.__pulseTestClient = { createClient: () => ({
     auth: { getUser: async () => ({ data: { user: { id: 'verified-account' } }, error: sessionError }) },
     rpc: async (name, args) => {
+      if(name==='get_device_attestation_server_policy') return {data:{android_mode:'off'},error:null};
       if (name === 'get_device_vote_receipt') {
         receiptReads.push(args);
         return { data: receiptData, error: receiptError };
@@ -42,8 +44,13 @@ test('actual gateway handler: fail closed, no writes before verification, strict
     // Replace only the Deno package import; fail clearly if the handler stops using this dependency.
     const importPattern = /import\s*\{\s*createClient\s*\}\s*from\s*['"]npm:@supabase\/supabase-js@[^'"]+['"];?/g;
     assert.equal([...source.matchAll(importPattern)].length, 1, 'Expected one Supabase client import');
+    const play = edgeModule('_shared/playIntegrity.ts',{}, {btoa});
+    const attestation = edgeModule('_shared/attestation.ts',{'./security.ts':{hash:async value=>createHash('sha256').update(value).digest('hex')},'./playIntegrity.ts':play},{Deno:globalThis.Deno});
+    globalThis.__pulseTestAttestation=attestation;
+    const attestationPattern=/import\s*\{\s*AttestationError,\s*verifyAndroidAttestation\s*\}\s*from\s*['"]\.\.\/_shared\/attestation\.ts['"];?/;
+    assert.match(source,attestationPattern,'Expected attestation boundary import');
     const javascript = ts.transpileModule(
-      source.replace(importPattern, 'const { createClient } = globalThis.__pulseTestClient;'),
+      source.replace(importPattern, 'const { createClient } = globalThis.__pulseTestClient;').replace(attestationPattern,'const { AttestationError, verifyAndroidAttestation } = globalThis.__pulseTestAttestation;'),
       { compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ESNext } }
     ).outputText;
     await import(`data:text/javascript;base64,${Buffer.from(javascript).toString('base64')}`);
@@ -178,5 +185,6 @@ test('actual gateway handler: fail closed, no writes before verification, strict
     globalThis.fetch = oldFetch;
     console.log = oldLog;
     delete globalThis.__pulseTestClient;
+    delete globalThis.__pulseTestAttestation;
   }
 });

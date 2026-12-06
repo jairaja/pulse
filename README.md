@@ -1,5 +1,8 @@
 # PULSE — Step-by-step build
 
+Initial-release implementation and remaining gates: [deployment/role matrix](docs/release/README.md), [both-store launch checklist](docs/release/launch-checklist.md), [AI/localization](docs/release/ai-and-languages.md), and [test additions](docs/release/testing.md). Android and iOS are to be publicly released together; this source is not a claim of hosted/store acceptance.
+
+
 Public read-only website: [website/](website/README.md), independently hosted on Cloudflare with GitHub source, current/Brewing questions, public results and PDF reports. It does not handle mobile authentication or verified deep links.
 
 Hosted acceptance testing: separate [app](docs/test-plans/app.md) and [website](docs/test-plans/website.md) plans, plus [email-delivery and CAPTCHA guidance](docs/test-plans/README.md). These list steps/expected outcomes; they are not completed test reports.

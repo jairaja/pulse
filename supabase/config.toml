@@ -18,3 +18,12 @@ verify_jwt = false
 
 [functions.moderate-submissions]
 verify_jwt = false
+
+[functions.account-deletion]
+verify_jwt = false
+
+[functions.device-attestation]
+verify_jwt = false
+
+[functions.engagement]
+verify_jwt = false

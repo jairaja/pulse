@@ -1,9 +1,11 @@
 import { clients,countGraphemes,device,identity,json,payload,verifyAction } from '../_shared/security.ts';
+import { AttestationError, verifyAndroidAttestation } from '../_shared/attestation.ts';
 
 const safe=new Set(['SESSION_REPLACED','This submission request conflicts with an earlier request.','You already used your upvote today. Try again at 00:00 UTC.',
   'This device already used its upvote today. Try again at 00:00 UTC.','You cannot upvote your own question.',
   'This question is not available for upvotes.','You already submitted a question today. Try again at 00:00 UTC.',
-  'This question is already in Brewing.','Only your pending question can be edited.','Refresh the question list to continue.']);
+  'This question is already in Brewing.','Only your pending question can be edited.','Refresh the question list to continue.',
+  'Accept the current community rules before submitting.','This contributor is blocked. Unblock them before upvoting.']);
 Deno.serve(async request=>{
   try {
     const body=await payload(request); const who=await identity(request); const d=await device(body);
@@ -22,6 +24,7 @@ Deno.serve(async request=>{
     }
     const target=body.operation==='upvote'?body.id:[body.text,body.editId??null];
     if (!await verifyAction(body,who.session,String(body.operation),target)) return json({error:'Human verification failed. Please retry.'},403);
+    await verifyAndroidAttestation(admin,body,String(body.operation),String(body.captchaBinding),d.deviceHash,who.account,who.session);
     const {data,error}=body.operation==='upvote'
       ? await admin.rpc('accept_brewing_upvote',{...args,p_submission:body.id})
       : await admin.rpc('accept_brewing_submission',{...args,p_text:body.text,p_request:body.requestId,p_edit:body.editId??null});
@@ -34,5 +37,8 @@ Deno.serve(async request=>{
       }
     }
     return json(body.operation==='submit'?{id:data,status:'PENDING'}:data);
-  } catch { return json({error:'Verification is unavailable. Please try again.'},503); }
+  } catch (error) {
+    if (error instanceof AttestationError) return json({error:error.message,code:error.code},error.status);
+    return json({error:'Verification is unavailable. Please try again.'},503);
+  }
 });

@@ -3,6 +3,7 @@ import { collectClientDeviceEvidence } from './deviceIntegrity';
 import { invokeAction, type ActionProof } from './actionVerification';
 import { PulseApiError } from './pulseApi';
 import { supabase, supabaseConfigurationError } from './supabase';
+import { trackEngagement } from './engagementModel';
 
 export type CommunityQuestion = {
   id: string; text: string; createdAt: string; upvoteCount: number; isOwn: boolean; upvotedToday: boolean;
@@ -86,9 +87,12 @@ export async function fetchBrewingAllowance(): Promise<BrewingAllowance> {
 }
 export async function submitCommunityQuestion(attempt: { text: string; proof: ActionProof; editId?: string }): Promise<string> {
   const data = await invokeAction('community-action', { operation: 'submit', text: attempt.text, editId: attempt.editId ?? null, ...attempt.proof });
-  return text(row(data).id);
+  const id = text(row(data).id);
+  if (!attempt.editId) trackEngagement('question_submitted');
+  return id;
 }
 export async function upvoteCommunityQuestion(attempt: { id: string; proof: ActionProof }): Promise<void> {
   const data = row(await invokeAction('community-action', { operation: 'upvote', id: attempt.id, ...attempt.proof }));
   if (!['ACCEPTED', 'ALREADY_UPVOTED'].includes(String(data.status)) || data.id !== attempt.id) throw new Error('Could not verify this upvote. Refresh before trying again.');
+  if (data.status === 'ACCEPTED') trackEngagement('upvote_accepted');
 }

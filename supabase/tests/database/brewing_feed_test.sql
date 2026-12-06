@@ -14,6 +14,8 @@ insert into public.question_submissions(id,author_id,question_text,submitted_on,
 insert into public.submission_votes(voter_id,submission_id,voted_on,created_at) values
  ('76000000-0000-4000-8000-000000000003','77000000-0000-4000-8000-000000000001',current_date-2,(current_date-2)::timestamp at time zone 'utc'),
  ('76000000-0000-4000-8000-000000000001','77000000-0000-4000-8000-000000000002',current_date-1,(current_date-1)::timestamp at time zone 'utc');
+\ir ../helpers/session-fixtures.sql
+select pg_temp.enroll_sessions();
 create temporary table feed_page(name text primary key,payload jsonb);
 grant select,insert on feed_page to anon,authenticated;
 set local role anon;
@@ -41,7 +43,7 @@ select is(public.browse_brewing_questions()->'items'->0->>'upvote_count','2','re
 select throws_ok($$select public.browse_brewing_questions('newest','all',1,(select payload->'next_cursor' from feed_page where name='first'))$$,'22023','Refresh the question list to continue.','cursor cannot be reused across sorts');
 select throws_ok($$select public.browse_brewing_questions('most_upvoted','all',1,jsonb_set((select payload->'next_cursor' from feed_page where name='first'),'{as_of}',to_jsonb((now()-interval '11 minutes')::text)))$$,'22023','Refresh the question list to continue.','expired cursor requires a fresh list');
 reset role;
-select set_config('request.jwt.claim.sub','76000000-0000-4000-8000-000000000001',true);
+select pg_temp.test_user('76000000-0000-4000-8000-000000000001');
 set local role authenticated;
 select is(jsonb_array_length(public.browse_brewing_questions('newest','mine')->'items'),2,'mine filter returns only own open questions');
 select is(jsonb_array_length(public.browse_brewing_questions('newest','others')->'items'),1,'others filter excludes own and hidden questions');

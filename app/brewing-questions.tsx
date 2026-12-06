@@ -147,7 +147,7 @@ function CommunityList({ userId }: { userId?: string }) {
               <Text style={styles.upvoteText}>↑ {new Intl.NumberFormat(locale).format(item.upvoteCount)}</Text>
               <Text style={styles.buttonText}>{item.upvotedToday ? t('✓ Upvoted today') : t('Upvote')}</Text>
             </Pressable>
-            <ShareQuestion kind="submission" id={item.id} text={item.text} />
+            <ShareQuestion kind="submission" id={item.id} text={item.text} isOwn={item.isOwn} />
             {canModerate ? <Pressable accessibilityRole="button" accessibilityLabel={t('Delete question')} disabled={!canRemove}
               onPress={() => { remove.reset(); setReason(''); setTarget({ question: item, requestId: Crypto.randomUUID() }); }}
               style={[styles.deleteButton, !canRemove && styles.disabled]}><Text style={styles.error}>{t('Delete')}</Text></Pressable> : null}
