@@ -19,7 +19,6 @@
     "ops:monitor": "node scripts/monitor-production.mjs",
     "web": "npm run verify:step1 && expo start --web",
     "typecheck": "tsc --noEmit --project tsconfig.json",
-    "doctor": "expo-doctor",
     "verify:dependencies": "expo install --check",
     "verify:client-config": "node scripts/verify-client-config.mjs",
     "verify:database": "node scripts/verify-database-baseline.mjs",
@@ -28,7 +27,11 @@
     "verify:operations": "node scripts/verify-incident-readiness.mjs",
     "verify:release": "node scripts/verify-release-readiness.mjs",
     "verify:localization": "node scripts/sync-message-inventory.mjs",
-    "ops:drill": "node scripts/drill-operations.mjs"
+    "ops:drill": "node scripts/drill-operations.mjs",
+    "validate:config": "expo config --json",
+    "validate:deps": "expo install --check",
+    "doctor": "npx expo-doctor@latest",
+    "build:preview": "npm run validate:config && npm run validate:deps && npx eas-cli@latest build --platform android --profile preview"
   },
   "dependencies": {
     "@expo/app-integrity": "~57.0.2",
