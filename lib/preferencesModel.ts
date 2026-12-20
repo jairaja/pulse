@@ -10,6 +10,9 @@ export const SUPPORTED_LANGUAGES = [
   { code: 'ru', name: 'Русский', english: 'Russian', rtl: false },
   { code: 'ur', name: 'اردو', english: 'Urdu', rtl: true }
 ] as const;
+// Keep catalogs/schema values for restoring hidden languages in a future binary.
+export const VISIBLE_LANGUAGES = SUPPORTED_LANGUAGES.filter(language => language.code !== 'bn' && language.code !== 'ur');
+export function visibleLanguage(language: Language): Language { return VISIBLE_LANGUAGES.some(item => item.code === language) ? language : 'en'; }
 export type Language = typeof SUPPORTED_LANGUAGES[number]['code'];
 export type ThemePreference = 'light' | 'dark' | 'system';
 export type ViewMode = 'list' | 'grid';

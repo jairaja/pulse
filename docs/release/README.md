@@ -1,5 +1,7 @@
 # Initial release: implementation, deployment and remaining gates
 
+Current follow-up: [community retention, compact settings, automatic moderation and iOS setup](follow-up-answers.md). Apply migrations 007/008 after the six initial migrations; account deletion now preserves submitted questions and Brewing support without attribution.
+
 Updated 6 December 2026. **Publish Android and iOS together.** This branch is implementation for review, not approval to release or a record of hosted deployment. Read [the owner checklist](launch-checklist.md) in order.
 
 ## What this change adds
@@ -109,7 +111,7 @@ There is no universal retention interval called an industry standard. This imple
 | Data | Treatment |
 |---|---|
 | Auth identity, private history/preferences, account read state/rules acceptance, account-device links | Erased with the account |
-| Unselected personal submissions and dependent upvotes | Removed; never refund the recognized device's used current-day allowance |
+| Submitted questions and accepted upvotes | Preserve without account attribution; never refund the recognized device's used current-day allowance |
 | Selected public question, accepted ballots, final snapshot | Preserve public text/counts; clear author and raw ballot account/device links |
 | Current-day device vote block | Opaque installation/question/receipt/time only; expires next 00:00 UTC, purged at daily 00:15 UTC cleanup |
 | Other finalized raw ballot-to-device links | Detached after 30 days by daily cleanup; not claimed to be unconditionally anonymous |

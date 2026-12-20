@@ -1,6 +1,6 @@
 begin;
 set local search_path=public,extensions;
-select plan(35);
+select plan(37);
 create function pg_temp.claim(a uuid,s uuid) returns void language plpgsql as $$begin
  perform set_config('request.jwt.claims',jsonb_build_object('sub',a,'session_id',s,'role','authenticated')::text,true);
  perform set_config('request.jwt.claim.sub',a::text,true);
@@ -41,11 +41,12 @@ select throws_ok($$select public.request_account_deletion('26120600-0000-4000-80
 select is(public.request_account_deletion('26120600-0000-4000-8000-000000000101','26120600-0000-4000-8000-000000000201',repeat('1',64),'26120600-0000-4000-8000-000000000401'),'26120600-0000-4000-8000-000000000401'::uuid,'Accepted deletion creates durable request');
 select ok(not public.session_status(),'Pending erasure cannot authorize more private activity');
 select throws_ok($$update private.account_sessions set session_id=gen_random_uuid() where account_id='26120600-0000-4000-8000-000000000101'$$,'42501','Account deletion is pending.','Pending deletion cannot reactivate a lease');
+insert into public.submission_votes(voter_id,submission_id) select '26120600-0000-4000-8000-000000000101',id from public.question_submissions where question_text='Pending personal question?';
 select lives_ok($$delete from auth.users where id='26120600-0000-4000-8000-000000000101'$$,'Auth deletion succeeds even with accepted immutable votes');
 select is((select count(*)::integer from public.votes where question_id='26120600-0000-4000-8000-000000000001'),2,'Deleting an account preserves accepted vote totals');
 select is((select count(*)::integer from public.votes where question_id='26120600-0000-4000-8000-000000000001' and account_id is null and installation_id is null),1,'Deleted raw vote retains no account or device link');
 select is((select count(*)::integer from private.account_vote_history where account_id='26120600-0000-4000-8000-000000000101'),0,'Personal canonical history erased');
-select is((select count(*)::integer from public.question_submissions where question_text='Pending personal question?'),0,'Unselected personal submission erased');
+select is((select count(*)::integer from public.question_submissions where question_text='Pending personal question?' and author_id is null),1,'Unselected community submission remains unattributed');
 select is((select author_id from public.question_submissions where selected_question_id='26120600-0000-4000-8000-000000000002'),null::uuid,'Selected public source is unattributed');
 select is((select total_votes from public.question_results where question_id='26120600-0000-4000-8000-000000000002'),5::bigint,'Finalized snapshot unchanged');
 select is((select status from private.account_deletion_jobs where id='26120600-0000-4000-8000-000000000401'),'completed','Deletion job completed transactionally');
@@ -64,5 +65,7 @@ select throws_ok($$delete from auth.users where id='26120600-0000-4000-8000-0000
 select ok(not has_function_privilege('authenticated','public.request_account_deletion(uuid,uuid,text,uuid)','EXECUTE'),'Client cannot skip gateway CAPTCHA by calling deletion request RPC');
 select ok(not has_function_privilege('service_role','private.submit_vote(text,uuid,uuid,text,uuid,uuid)','EXECUTE'),'Old service entrypoint cannot bypass guest-policy wrapper');
 select ok(not has_table_privilege('anon','private.device_vote_blocks','SELECT'),'Guest cannot inspect retained device protection records');
+select is((select count(*)::integer from public.submission_votes where voter_id is null),1,'Deleted account upvote remains in community count');
+select is((select count(*)::integer from public.question_submissions where question_text='Pending personal question?' and author_id is null),1,'Deleted account question remains stored without owner');
 select * from finish();
 rollback;

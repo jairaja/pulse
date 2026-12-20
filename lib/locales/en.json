@@ -512,5 +512,6 @@
   "Off by default. Saved on this device only and reset on logout. Events use a random session capability, are retained for up to 14 days, and are not proof of unique people. You can turn collection off at any time.": "Off by default. Saved on this device only and reset on logout. Events use a random session capability, are retained for up to 14 days, and are not proof of unique people. You can turn collection off at any time.",
   "Turn off and erase this optional session": "Turn off and erase this optional session",
   "Question options": "Question options",
-  "Share": "Share"
+  "Share": "Share",
+  "Your email account, saved history and preferences will be deleted. Submitted questions and accepted votes/upvotes remain without account attribution. This cannot be undone.": "Your email account, saved history and preferences will be deleted. Submitted questions and accepted votes/upvotes remain without account attribution. This cannot be undone."
 }

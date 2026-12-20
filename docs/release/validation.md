@@ -43,3 +43,7 @@ Use [the launch checklist](launch-checklist.md) and `evidence.example.json`. Pen
 ## SQL runner packaging correction
 
 The initial GitHub database run exposed that Supabase CLI mounts selected SQL suites without their sibling helper directory. Eight suites could not resolve `\ir ../helpers/session-fixtures.sql` and exited before assertions. The workflow now expands relative includes into 17 self-contained generated suites before calling the same Supabase pg_prove runner. Regression tests reject missing, escaping and cyclic includes, remove stale output and compare expanded source. All 400 SQL assertions also pass from a directory containing only those generated suites in isolated PostgreSQL. This packaging validation does not replace the full Supabase GitHub job.
+
+## Community/settings/automatic moderation follow-up
+
+Local follow-up checks: 60 Node tests pass; TypeScript, lint, migration/config guards and Deno checking pass. All 22 migrations apply to a fresh isolated PostgreSQL test database. The 18 SQL suites pass with 418 assertions, including contribution retention, preserved viewer blocks, revision/lease ownership, unattended publication, provider retry/backoff and retry exhaustion. As above, the disposable database uses test Auth stubs; full Supabase CI and real provider/device acceptance are separate. Compact controls still require narrow-device/large-text/screen-reader acceptance. New release copy now has 196 missing keys per non-English catalog; hiding two locales does not resolve that review gate.
