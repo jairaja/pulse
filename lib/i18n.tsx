@@ -2,7 +2,7 @@ import { useCallback } from 'react';
 import { Text as NativeText, StyleSheet, type TextProps } from 'react-native';
 
 import { usePreferences } from './preferences';
-import { SUPPORTED_LANGUAGES, type Language } from './preferencesModel';
+import { SUPPORTED_LANGUAGES, visibleLanguage, type Language } from './preferencesModel';
 import { catalogs } from './locales/catalogs';
 
 export type TranslationValues = Record<string, string | number>;
@@ -13,7 +13,7 @@ export function translate(language: Language, source: string, values: Translatio
 export function localeFor(language: Language) { return language; }
 export function useI18n() {
   const { preferences } = usePreferences();
-  const language = preferences.language;
+  const language = visibleLanguage(preferences.language);
   const t = useCallback((source: string, values?: TranslationValues) => translate(language, source, values), [language]);
   const rtl = SUPPORTED_LANGUAGES.find(item => item.code === language)?.rtl ?? false;
   return { t, language, locale: localeFor(language), direction: rtl ? 'rtl' as const : 'ltr' as const };

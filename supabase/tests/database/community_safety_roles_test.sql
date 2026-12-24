@@ -62,6 +62,7 @@ select lives_ok($$select public.block_question_contributor('question','26120611-
 select ok(not private.question_visible('26120611-0000-4000-8000-000000000010',auth.uid()),'Block applies to finalized content');
 select lives_ok($$delete from auth.users where id='26120610-0000-4000-8000-000000000003'$$,'Blocked author may still delete their account');
 select ok(not private.question_visible('26120611-0000-4000-8000-000000000010',auth.uid()),'Erasing the author does not make blocked historical text reappear');
+select ok(not private.contributor_visible(null,auth.uid(),'26120611-0000-4000-8000-000000000001'),'Erasing attribution also preserves the viewer hide for unselected submissions');
 select ok(private.question_visible('26120611-0000-4000-8000-000000000010','26120610-0000-4000-8000-000000000004'),'Personal hide does not censor other viewers');
 select * from finish();
 rollback;

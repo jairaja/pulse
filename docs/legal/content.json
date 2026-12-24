@@ -24,7 +24,7 @@
         },
         {
           "heading": "Service providers",
-          "body": "Supabase supplies hosted database and authentication services; the configured email provider, such as Resend, delivers authentication messages; Cloudflare supplies website and human-verification services. Android integrity verification uses Google when enabled. If AI moderation or translation is enabled, the submitted text needed for that task is processed by the configured AI provider. These providers may process network/security metadata under their terms and the operator's configuration. Contact the operator for the applicable service-provider and international-transfer information."
+          "body": "Supabase supplies hosted database and authentication services; the configured email provider, such as Resend, delivers authentication messages; Cloudflare supplies website and human-verification services. Android integrity verification uses Google when enabled. If AI moderation or translation is enabled, the submitted text needed for that task is processed by the configured AI provider (OpenAI for moderation). These providers may process network/security metadata under their terms and the operator's configuration. Contact the operator for the applicable service-provider and international-transfer information."
         },
         {
           "heading": "Optional engagement analytics",
@@ -32,7 +32,7 @@
         },
         {
           "heading": "Deletion and retention",
-          "body": "Deleting an account removes the Auth account, account history/preferences and account associations, and removes its unselected submissions through the supported deletion process. Accepted daily votes and finalized results are preserved without that account ownership so deleting an account cannot rewrite an existing result. Selected public daily questions can remain unattributed. Same-day device/question protection remains until the next 00:00 UTC, so deletion does not grant a second vote from that recognized device. The deletion and maintenance process also compacts finalized vote/device links after 30 days, removes unreferenced inactive registrations after 180 days subject to active-reference guards, and scrubs completed deletion-job account identity with job removal after 30 days. Retention can be adjusted where applicable law requires it; contact the operator for privacy requests and legally required exceptions."
+          "body": "Deleting an account removes the Auth account, account history/preferences and account associations, and removes account attribution from submitted questions and Brewing upvotes through the supported deletion process. Accepted daily votes and finalized results are preserved without that account ownership so deleting an account cannot rewrite an existing result. Selected public daily questions can remain unattributed. Same-day device/question protection remains until the next 00:00 UTC, so deletion does not grant a second vote from that recognized device. The deletion and maintenance process also compacts finalized vote/device links after 30 days, removes unreferenced inactive registrations after 180 days subject to active-reference guards, and scrubs completed deletion-job account identity with job removal after 30 days. Retention can be adjusted where applicable law requires it; contact the operator for privacy requests and legally required exceptions."
         },
         {
           "heading": "Local data and your choices",
@@ -88,7 +88,7 @@
         },
         {
           "heading": "What is removed and what remains",
-          "body": "Auth account, private history/preferences and account associations are removed. Unselected personal submissions are removed. Accepted deidentified votes, finalized aggregate results and selected public daily-question content remain so deleting an account does not rewrite other participants' results. Same-day recognized-device voting/upvote protection remains until the next 00:00 UTC. See Privacy policy for the reviewed retention and cleanup schedule, operational records and lawful exceptions. Existing shared downloads or third-party copies cannot be recalled."
+          "body": "Auth account, private history/preferences and account associations are removed. Submitted questions and accepted Brewing upvotes remain without account attribution. Accepted deidentified votes, finalized aggregate results and selected public daily-question content remain so deleting an account does not rewrite other participants' results. Same-day recognized-device voting/upvote protection remains until the next 00:00 UTC. See Privacy policy for the reviewed retention and cleanup schedule, operational records and lawful exceptions. Existing shared downloads or third-party copies cannot be recalled."
         },
         {
           "heading": "Logout is different",

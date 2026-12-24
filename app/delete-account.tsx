@@ -53,7 +53,7 @@ export default function DeleteAccountScreen() {
   return <SafeAreaView edges={['bottom']} style={{ flex: 1, backgroundColor: colors.canvas }}><ScrollView contentContainerStyle={{ padding: 24, gap: 18 }} keyboardShouldPersistTaps="handled">
     <Text accessibilityRole="header" style={{ color: colors.ink, fontSize: 28 }}>{t('Delete your Pulse account')}</Text>
     {!session ? <><Text style={{ color: colors.body }}>{t('Sign in to request account deletion.')}</Text><Pressable accessibilityRole="button" style={button} onPress={() => router.replace('/account')}><Text style={{ color: colors.accent }}>{t('Sign in')}</Text></Pressable></> : <>
-      <Text style={{ color: colors.body }}>{t('Your email account, saved history, preferences and unpublished questions will be deleted. This cannot be undone.')}</Text>
+      <Text style={{ color: colors.body }}>{t('Your email account, saved history and preferences will be deleted. Submitted questions and accepted votes/upvotes remain without account attribution. This cannot be undone.')}</Text>
       <Text style={{ color: colors.body }}>{t('Accepted votes and finalized totals remain without your account or device link. Previously selected daily questions remain unattributed public records.')}</Text>
       <Text style={{ color: colors.body }}>{t('Deleting an account does not allow another vote or upvote from this device on the same UTC day. Limited security records protect the remaining daily allowance.')}</Text>
       <Text style={{ color: colors.body }}>{t('If deletion cannot finish immediately, a background retry completes the accepted request. Pulse resets on this device after acceptance.')}</Text>

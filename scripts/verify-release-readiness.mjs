@@ -4,7 +4,9 @@ import { validateReleaseEvidence } from './release-evidence.mjs';
 
 const legal = JSON.parse(await readFile('docs/legal/content.json', 'utf8'));
 const pendingCopy = JSON.parse(await readFile('lib/locales/pending-release.json', 'utf8'));
-if (Object.values(pendingCopy.languages).some(keys => keys.length)) {
+// Match the intentionally hidden member-language choices in preferencesModel.ts.
+// Re-enabling either language also restores its public-release translation gate here.
+if (Object.entries(pendingCopy.languages).some(([code, keys]) => !['bn', 'ur'].includes(code) && keys.length)) {
   throw new Error('New release UI translations/native review are pending. Resolve lib/locales/pending-release.json before approving a simultaneous public launch.');
 }
 const name = process.env.EXPO_PUBLIC_LEGAL_OPERATOR_NAME?.trim();

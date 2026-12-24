@@ -1,10 +1,11 @@
+import { CompactSelect } from '../components/CompactSelect';
 import { useI18n, AppText as Text } from '../lib/i18n';
 import { useRouter } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Switch, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { SUPPORTED_LANGUAGES } from '../lib/preferencesModel';
+import { VISIBLE_LANGUAGES } from '../lib/preferencesModel';
 import { usePreferences } from '../lib/preferences';
 import { useAuth } from '../lib/auth';
 import { useAppTheme, type ThemeColors, type ThemePreference } from '../lib/theme';
@@ -68,46 +69,16 @@ export default function SettingsScreen() {
         <View style={styles.section}>
           <Text style={styles.eyebrow}>{t("APPEARANCE")}</Text>
           <Text style={styles.title}>{t("Choose how PULSE looks.")}</Text>
-          <View accessibilityRole="radiogroup" style={styles.options}>
-            {themeOptions.map((option) => {
-              const selected = preference === option.value;
-              return (
-                <Pressable
-                  accessibilityRole="radio"
-                  accessibilityState={{ checked: selected }}
-                  key={option.value}
-                  disabled={preferenceStatus === 'loading'}
-                  onPress={() => setPreference(option.value)}
-                  style={({ pressed }) => [
-                    styles.option,
-                    selected && styles.optionSelected,
-                    pressed && styles.optionPressed
-                  ]}
-                >
-                  <View style={[styles.radio, selected && styles.radioSelected]}>
-                    {selected ? <View style={styles.radioDot} /> : null}
-                  </View>
-                  <Text style={[styles.optionText, selected && styles.optionTextSelected]}>
-                    {t(option.label)}
-                  </Text>
-                </Pressable>
-              );
-            })}
-          </View>
+          <CompactSelect label={t('APPEARANCE')} value={preference} options={themeOptions.map(option => ({ value: option.value, label: t(option.label) }))}
+            disabled={preferenceStatus === 'loading'} onChange={value => setPreference(value as ThemePreference)} />
           <Text style={styles.note}>{t('Active theme: {theme}. System follows your device.', { theme: t(resolvedTheme === 'light' ? 'Light' : 'Dark') })}</Text>
         </View>
 
         <View style={styles.section}>
           <Text style={styles.eyebrow}>{t('LANGUAGE')}</Text>
           <Text style={styles.title}>{t('Choose your language')}</Text>
-          <View accessibilityRole="radiogroup" style={styles.options}>
-            {SUPPORTED_LANGUAGES.map(language => <Pressable key={language.code} accessibilityRole="radio"
-              accessibilityState={{ checked: preferences.language === language.code, disabled: preferenceStatus === 'loading' }}
-              disabled={preferenceStatus === 'loading'} onPress={() => setPreferences({ language: language.code })}
-              style={[styles.option, preferences.language === language.code && styles.optionSelected]}>
-              <Text style={styles.optionText}>{language.name}</Text>
-            </Pressable>)}
-          </View>
+          <CompactSelect label={t('Choose your language')} value={preferences.language} options={VISIBLE_LANGUAGES.map(language => ({ value: language.code, label: language.name }))}
+            disabled={preferenceStatus === 'loading'} onChange={value => setPreferences({ language: value as typeof preferences.language })} />
           <Text style={styles.note}>{session
             ? t('Your preferences are saved to your account and restored when you sign in on another device.')
             : t('Your preferences are saved on this device. Choose them again on a new device.')}</Text>

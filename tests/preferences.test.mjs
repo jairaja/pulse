@@ -15,6 +15,16 @@ function load(file, dependencies = {}) {
   return exports;
 }
 const model = load('preferencesModel');
+test('hidden language choices retain stored values and catalogs while presenting an English fallback', () => {
+  assert.equal(model.VISIBLE_LANGUAGES.length,8);
+  for(const code of ['bn','ur']) {
+    assert.equal(model.isLanguage(code),true);
+    assert.equal(model.VISIBLE_LANGUAGES.some(item=>item.code===code),false);
+    assert.equal(model.visibleLanguage(code),'en');
+    assert.equal(model.parsePreferences({language:code,theme:'dark'}).language,code);
+  }
+  assert.equal(model.visibleLanguage('ar'),'ar');
+});
 const { createPreferenceController } = load('preferenceController', { './preferencesModel': model });
 const plain = value => JSON.parse(JSON.stringify(value));
 function fixture({ owner = null, data = new Map(), remote = null, storageFailure = false } = {}) {
