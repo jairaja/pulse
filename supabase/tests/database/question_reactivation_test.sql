@@ -30,6 +30,8 @@ select throws_ok($$select pg_temp.reactivate('26120691-0000-4000-8000-0000000000
 insert into private.moderation_action_audit(actor_id,action,kind,target_id,reason) values(auth.uid(),'hide','submission','26120691-0000-4000-8000-000000000002','Removed for policy');
 update public.question_submissions set status='archived' where id='26120691-0000-4000-8000-000000000002';
 select throws_ok($$select pg_temp.reactivate('26120691-0000-4000-8000-000000000002','26120692-0000-4000-8000-000000000003')$$,'P0001','Only your archived, previously published question can be reactivated. Removed questions cannot be reactivated.','Changing status does not bypass a removal audit');
+delete from private.moderation_action_audit where target_id='26120691-0000-4000-8000-000000000002';
+select throws_ok($$select pg_temp.reactivate('26120691-0000-4000-8000-000000000002','26120692-0000-4000-8000-000000000003')$$,'P0001','Only your archived, previously published question can be reactivated. Removed questions cannot be reactivated.','Audit retention expiry never makes a removed question eligible');
 delete from public.question_submissions where id='26120691-0000-4000-8000-000000000001';
 select is((select count(*)::integer from private.question_ask_days where account_id='26120690-0000-4000-8000-000000000001' and asked_on=current_date),1,'Hard cleanup cannot refund a used daily allowance');
 select * from finish();
