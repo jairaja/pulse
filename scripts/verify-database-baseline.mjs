@@ -25,6 +25,8 @@ const expectedMigrations = [
   '202612060006_release_cleanup.sql',
   '202612060007_community_contribution_retention.sql',
   '202612060008_automatic_moderation.sql',
+  '202612060009_announcement_visible_languages.sql',
+  '202612060010_question_reactivation.sql',
 ];
 const migrationFiles = (await readdir(migrationsDirectory))
   .filter((file) => file.endsWith('.sql'))

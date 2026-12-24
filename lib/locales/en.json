@@ -513,5 +513,11 @@
   "Turn off and erase this optional session": "Turn off and erase this optional session",
   "Question options": "Question options",
   "Share": "Share",
-  "Your email account, saved history and preferences will be deleted. Submitted questions and accepted votes/upvotes remain without account attribution. This cannot be undone.": "Your email account, saved history and preferences will be deleted. Submitted questions and accepted votes/upvotes remain without account attribution. This cannot be undone."
+  "Your email account, saved history and preferences will be deleted. Submitted questions and accepted votes/upvotes remain without account attribution. This cannot be undone.": "Your email account, saved history and preferences will be deleted. Submitted questions and accepted votes/upvotes remain without account attribution. This cannot be undone.",
+  "Draft privately. Review the title and body in all eight visible languages before publishing. Scheduled Announcements become visible at their UTC start time.": "Draft privately. Review the title and body in all eight visible languages before publishing. Scheduled Announcements become visible at their UTC start time.",
+  "Reactivate question": "Reactivate question",
+  "Could not reactivate question.": "Could not reactivate question.",
+  "Archived": "Archived",
+  "This uses your question allowance for this UTC day and keeps its existing support.": "This uses your question allowance for this UTC day and keeps its existing support.",
+  "Results available": "Results available"
 }

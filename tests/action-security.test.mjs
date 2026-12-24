@@ -13,7 +13,7 @@ const binding=(session,purpose,target)=>createHash('sha256').update(JSON.stringi
 function fixture() {
  let handler,verified, providerDown=false; const calls=[],tokens=new Set();
  const client={auth:{getUser:async()=>({data:{user:{id:'verified-user',email_confirmed_at:'2026-10-24T00:00:00Z'}},error:null})},
-  rpc:async(name,args)=>{if(name==='get_device_attestation_server_policy')return{data:{android_mode:'off'},error:null};calls.push({name,args});return {data:name==='accept_brewing_submission'?'question-id':{id:args.p_submission,status:'ACCEPTED'},error:null};}};
+  rpc:async(name,args)=>{if(name==='get_device_attestation_server_policy')return{data:{android_mode:'off'},error:null};calls.push({name,args});return {data:name==='accept_brewing_submission'?'question-id':name==='reactivate_brewing_question'?args.p_id:{id:args.p_submission,status:'ACCEPTED'},error:null};}};
  const globals={Deno:{env:{get:k=>env.get(k)},serve:cb=>{handler=cb;}},fetch:async()=>{
   if(providerDown)throw new Error('Private upstream details');
   if(tokens.has(body.captchaToken)) return Response.json({success:false});tokens.add(body.captchaToken);
@@ -52,6 +52,20 @@ test('CAPTCHA outage, emoji length and ineligible device evidence cannot publish
  assert.equal((await call({...proof,operation:'submit',text:long})).status,400);
  assert.equal((await call({...proof,deviceEvidence:{...evidence,isPhysicalDevice:false}})).status,503);
  assert.equal(f.calls.length,0);
+});
+test('reactivation proof binds the specific operation and archived question, with server-owned account identity', async()=>{
+ const f=fixture(),call=f.load('community-action/index.ts');
+ const proof={...body,operation:'reactivate',id:'archived-question',account:'forged',captchaBinding:binding(sid,'submit',['reactivate','archived-question','reactivation-v1'])};
+ f.setBinding(proof.captchaBinding);
+ assert.equal((await call({...proof,id:'another-question'})).status,403);
+ assert.equal(f.calls.length,0);
+ const response=await call(proof);
+ assert.equal(response.status,200);
+ assert.deepEqual(await response.json(),{id:'archived-question',status:'REACTIVATED'});
+ assert.equal(f.calls[0].name,'reactivate_brewing_question');
+ assert.equal(f.calls[0].args.p_account,'verified-user');
+ assert.equal(f.calls[0].args.p_id,'archived-question');
+ assert.equal((await call(proof)).status,403,'Consumed token cannot reactivate twice');
 });
 test('post-OTP login needs a fresh bound CAPTCHA before replacing the previous session',async()=>{
  const f=fixture(),call=f.load('account/index.ts');

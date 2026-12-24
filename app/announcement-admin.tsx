@@ -8,7 +8,7 @@ import { AppText as Text, useI18n } from '../lib/i18n';
 import { useAuth } from '../lib/auth';
 import { useAppTheme } from '../lib/theme';
 import { fetchCommunityRole } from '../lib/communityApi';
-import { SUPPORTED_LANGUAGES, type Language } from '../lib/preferencesModel';
+import { VISIBLE_LANGUAGES, type Language } from '../lib/preferencesModel';
 import { fetchAdminAnnouncements, saveAdminAnnouncement, type AdminAnnouncement, type AnnouncementTranslation } from '../lib/announcementsApi';
 import { useAnnouncements } from '../lib/announcements';
 
@@ -42,9 +42,9 @@ export default function AnnouncementAdminScreen() {
     <Pressable accessibilityRole="button" onPress={() => router.canGoBack() ? router.back() : router.replace('/settings')} style={button}><Text style={{ color: colors.accent }}>‹ {t('Back')}</Text></Pressable>
     <Text accessibilityRole="header" style={{ color: colors.ink, fontSize: 28 }}>{t('Admin Announcements')}</Text>
     {role.isPending ? <Text style={{ color: colors.muted }}>{t('Checking Admin access…')}</Text> : role.data !== 'admin' ? <Text style={{ color: colors.error }}>{t('Admin access is required.')}</Text> : <>
-      <Text style={{ color: colors.body }}>{t('Draft privately. Review the title and body in all ten languages before publishing. Scheduled Announcements become visible at their UTC start time.')}</Text>
+      <Text style={{ color: colors.body }}>{t('Draft privately. Review the title and body in all eight visible languages before publishing. Scheduled Announcements become visible at their UTC start time.')}</Text>
       <Pressable accessibilityRole="button" disabled={save.isPending} onPress={() => { setDraft(newDraft()); setReason(''); save.reset(); }} style={button}><Text style={{ color: colors.accent }}>{t('New Announcement')}</Text></Pressable>
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>{SUPPORTED_LANGUAGES.map(item => {
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>{VISIBLE_LANGUAGES.map(item => {
         const translated = draft.translations[item.code]; const complete = Boolean(translated?.title.trim() && translated.body.trim());
         return <Pressable key={item.code} accessibilityRole="button" accessibilityState={{ selected: language === item.code }} onPress={() => setLanguage(item.code)} style={{ ...button, backgroundColor: language === item.code ? colors.activeSurface : colors.surface }}>
           <Text style={{ color: colors.ink }}>{item.name} {complete ? '✓' : '○'}</Text>

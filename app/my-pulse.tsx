@@ -1,10 +1,13 @@
-import { useInfiniteQuery, useQuery, type InfiniteData } from '@tanstack/react-query';
+import { useInfiniteQuery, useQuery, useQueryClient, type InfiniteData } from '@tanstack/react-query';
 import { useState } from 'react';
-import { ActivityIndicator, Pressable, ScrollView, View } from 'react-native';
+import { ActivityIndicator, Alert, Pressable, ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { AccountPrompt } from '../components/AccountPrompt';
 import { MyPulseInsights } from '../components/MyPulseInsights';
+import { useHumanCheck } from '../components/HumanCheck';
+import { prepareAction, invokeAction } from '../lib/actionVerification';
+import { fetchBrewingAllowance } from '../lib/communityApi';
 import { useAuth } from '../lib/auth';
 import { AppText as Text, useI18n } from '../lib/i18n';
 import { guestAnswers } from '../lib/localHistory';
@@ -25,7 +28,22 @@ export default function MyPulseScreen() {
 }
 function Activity({ userId }: { userId?: string }) {
   const { t, locale } = useI18n(); const { colors } = useAppTheme(); const router = useRouter();
+  const human = useHumanCheck();
+  const cache = useQueryClient();
+  const [reactivating, setReactivating] = useState(false);
+  async function reactivate(id: string) {
+    setReactivating(true);
+    try {
+      const proof = await prepareAction('submit', ['reactivate', id, 'reactivation-v1']);
+      const captchaToken = await human.verify(proof.captchaBinding);
+      const result = await invokeAction('community-action', {operation:'reactivate', id, ...proof, captchaToken});
+      if (result?.status !== 'REACTIVATED' || result.id !== id) throw new Error('Could not reactivate question.');
+      await account.refetch();
+    } catch(error) { Alert.alert(t('Reactivate question'), t(error instanceof Error ? error.message : 'Could not reactivate question.')); }
+    finally { setReactivating(false); void cache.invalidateQueries({queryKey:['pulse']}); }
+  }
   const [kind, setKind] = useState<Kind>('answers');
+  const allowance = useQuery({queryKey:['pulse','community',userId,'allowance'],queryFn:fetchBrewingAllowance,enabled:Boolean(userId),staleTime:0,refetchInterval:30000,meta:{persist:false}});
   const account = useInfiniteQuery<Page, Error, InfiniteData<Page>, readonly unknown[], Page['next']>({ queryKey: ['pulse', 'my-activity', userId, kind], enabled: Boolean(userId),
     initialPageParam: null as Page['next'], getNextPageParam: page => page.next ?? undefined,
     queryFn: async ({ pageParam, signal }): Promise<Page> => {
@@ -61,13 +79,18 @@ function Activity({ userId }: { userId?: string }) {
           <View style={{ height: 14, backgroundColor: colors.border, borderRadius: 7 }}><View style={{ height: 14, borderRadius: 7, backgroundColor: colors.accent, width: `${stats.aligned * 100 / stats.eligible}%` }} /></View>
         </View> : <Text style={{ color: colors.muted }}>{t('A comparison appears after 10 finalized, non-tied answers. PULSE participants are not a representative sample of the world.')}</Text>}
       </> : null}
-      {items.map(item => <Pressable key={item.id} accessibilityRole="button" style={{ ...button, backgroundColor: colors.surface }}
-        onPress={() => item.status === 'pending' ? router.push('/moderation') : openQuestion(router, item.link_kind, item.question_id)}>
+      {items.map(item => <View key={item.id} style={{ ...button, backgroundColor: colors.surface, gap: 12 }}><Pressable accessibilityRole="button"
+        onPress={() => item.status === 'archived' || item.status === 'hidden' ? undefined : item.status === 'pending' ? router.push('/moderation') : openQuestion(router, item.link_kind, item.question_id)}>
         <Text style={{ color: colors.ink, fontSize: 18 }}>{item.question_text}</Text>
         <Text style={{ color: colors.muted }}>{date(item.happened_at)}</Text>
         {item.choice ? <Text style={{ color: colors.accent }}>{t('You voted {choice}', { choice: t(item.choice) })}</Text> : null}
-        {item.status ? <Text style={{ color: colors.accent }}>{t(item.status === 'selected' ? 'Selected for the daily question' : item.status === 'pending' ? 'Pending safety review' : item.status === 'hidden' ? 'Removed from Brewing' : 'In Brewing')}</Text> : null}
-      </Pressable>)}
+        {item.status ? <Text style={{ color: colors.accent }}>{t(item.status === 'answered' ? 'Results available' : item.status === 'selected' ? 'Selected for the daily question' : item.status === 'pending' ? 'Pending safety review' : item.status === 'archived' ? 'Archived' : item.status === 'hidden' ? 'Removed from Brewing' : 'In Brewing')}</Text> : null}
+      </Pressable>{kind === 'questions' && item.status === 'archived' ? <Pressable accessibilityRole="button" disabled={reactivating || allowance.isPending || allowance.isFetching || allowance.isError || Boolean(allowance.data?.submittedQuestionId)} style={button}
+        onPress={() => Alert.alert(t('Reactivate question'), item.question_text + '\n\n' + t('This uses your question allowance for this UTC day and keeps its existing support.'), [
+          {text:t('Cancel'),style:'cancel'}, {text:t('Confirm'),onPress:()=>void reactivate(item.question_id)}])}>
+        <Text style={{color:colors.accent}}>{t('Reactivate question')}</Text>
+      </Pressable> : null}</View>)}
+      {kind === 'questions' && allowance.data?.submittedQuestionId ? <Text style={{color:colors.muted}}>{t('You already submitted a question today. Try again at 00:00 UTC.')}</Text> : null}
       {account.isPending ? <ActivityIndicator /> : !items.length && !account.isError ? <Text style={{ color: colors.muted }}>{t('Your activity will appear here.')}</Text> : null}
       {account.error ? <Text style={{ color: colors.error }}>{t(account.error.message)}</Text> : null}
       <Pressable accessibilityRole="button" style={button} onPress={() => void account.refetch()}><Text style={{ color: colors.accent }}>{t('Refresh')}</Text></Pressable>
@@ -83,5 +106,5 @@ function Activity({ userId }: { userId?: string }) {
       {guestDetail.error ? <Pressable accessibilityRole="button" style={button} onPress={() => void guestDetail.refetch()}><Text style={{ color: colors.accent }}>{t('Retry history')}</Text></Pressable> : null}
       <AccountPrompt action={t('Keep my history')} body={t('Create an account here to add earlier guest votes, or sign in to restore your existing account history.')} source="my-pulse" title={t('Keep your Pulse')} />
     </>}
-  </ScrollView></SafeAreaView>;
+  </ScrollView>{human.element}</SafeAreaView>;
 }
