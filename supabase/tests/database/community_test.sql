@@ -59,6 +59,7 @@ update public.submission_votes set voted_on = voted_on - 1 where voter_id='51000
 update private.account_upvote_allowance set voted_on=voted_on-1;
 update private.device_upvote_allowance set voted_on=voted_on-1;
 update public.question_submissions set submitted_on = submitted_on - 1 where author_id='51000000-0000-4000-8000-000000000001';
+update private.question_ask_days set asked_on=asked_on-1 where account_id='51000000-0000-4000-8000-000000000001';
 do $$ begin perform pg_temp.test_user('51000000-0000-4000-8000-000000000002'); end $$;
 set local role authenticated;
 select lives_ok($$select pg_temp.gateway_upvote(id) from community_fixture where name='c'$$, 'new UTC day permits another upvote');

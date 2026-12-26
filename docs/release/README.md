@@ -1,5 +1,7 @@
 # Initial release: implementation, deployment and remaining gates
 
+Latest decisions: [Report/downvotes, eight-language Announcements, reactivation, push and AI setup](participation-push-and-ai.md). The 16+ policy remains in effect.
+
 Current follow-up: [community retention, compact settings, automatic moderation and iOS setup](follow-up-answers.md). Apply migrations 007/008 after the six initial migrations; account deletion now preserves submitted questions and Brewing support without attribution.
 
 Updated 6 December 2026. **Publish Android and iOS together.** This branch is implementation for review, not approval to release or a record of hosted deployment. Read [the owner checklist](launch-checklist.md) in order.

@@ -77,4 +77,21 @@ select public.admin_save_announcement('{announcement}',1,'{translations}',now(),
 assert sum(r.returncode == 0 for r in edits) == 1
 assert all(r.returncode == 0 or 'This announcement changed.' in r.stderr for r in edits)
 results['announcement_revision'] = {'accepted': 1, 'stale_rejected': 15}
+archived = str(uuid4())
+sql(f"""insert into private.community_rules_acceptances(user_id,version)
+select '{account}',version from private.community_rules_versions where active;
+insert into public.question_submissions(id,author_id,question_text,submitted_on,status,published_at)
+values('{archived}','{account}','Should public gardens be shared?',current_date-10,'archived',now()-interval '10 days');""")
+ask_barrier = Barrier(16)
+def ask_action(index):
+    ask_barrier.wait(timeout=20)
+    if index % 2:
+        return sql(f"select public.reactivate_brewing_question('{account}','{session}','{credential}','{device_hash}','{archived}','{uuid4()}');", check=False)
+    return sql(f"select public.accept_brewing_submission('{account}','{session}','{credential}','{device_hash}','Should schools open later?','{uuid4()}',null);", check=False)
+with ThreadPoolExecutor(max_workers=16) as pool:
+    asks = list(pool.map(ask_action, range(16)))
+assert sum(r.returncode == 0 for r in asks) == 1
+assert all(r.returncode == 0 or 'already submitted a question today' in r.stderr for r in asks)
+assert sql(f"select count(*) from private.question_ask_days where account_id='{account}' and asked_on=current_date;").stdout.strip() == '1'
+results['new_question_or_reactivation'] = {'accepted': 1, 'quota_rejected': 15}
 print(json.dumps({'sessions_per_race': 16, 'results': results}, indent=2))

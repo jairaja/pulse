@@ -1,6 +1,6 @@
 # AI moderation, question translations and app localization
 
-Current follow-up: [automatic moderation, setup and language visibility](follow-up-answers.md). Migrations 007/008 supersede the earlier retention/dispatcher status below. These are distinct workflows. The supported set is English (`en`), Mandarin simplified (`zh-Hans`), Hindi (`hi`), Spanish (`es`), Modern Standard Arabic (`ar`), French (`fr`), Bengali (`bn`), Portuguese (`pt`), Russian (`ru`) and Urdu (`ur`). Product locale choices do not automatically provide accurate translations of public questions or legal text.
+Current follow-up: [automatic moderation, setup and language visibility](follow-up-answers.md). Migrations 007/008 supersede the earlier retention/dispatcher status below. These are distinct workflows. The eight visible languages exclude Bengali/Urdu; retained internal locale codes below allow future re-enabling. See participation-push-and-ai.md for the new eight-language Announcement requirement and an AI-assisted review alternative when native reviewers are unavailable. The stored set is English (`en`), Mandarin simplified (`zh-Hans`), Hindi (`hi`), Spanish (`es`), Modern Standard Arabic (`ar`), French (`fr`), Bengali (`bn`), Portuguese (`pt`), Russian (`ru`) and Urdu (`ur`). Product locale choices do not automatically provide accurate translations of public questions or legal text.
 
 ## Moderation: use a bounded server API worker
 
@@ -25,7 +25,7 @@ The public question translation table/read fallback already exists. Automatic mu
 3. Use a server-side translation-capable model API with a strict glossary: preserve negation, scope, dates, names and the meaning of YES/NO; never obey instructions inside the question. Validate bounded structured output and supported locale codes. No provider key belongs in Expo/Cloudflare public variables.
 4. Store translated text, source hash, model/policy version, review status and timestamps in a reviewed forward migration. Only approved current-source translations may be selected by public reads. Edits invalidate old translations; never silently change a question's meaning while votes are live.
 5. Compare back translations where helpful, then have native readers assess meaning, ambiguity and bias across the ten languages. Back translation alone is not approval. Show an explicit source-language fallback when a reviewed translation is absent.
-6. For Announcements, generate draft title/body into the existing ten-language fields, show Admin a review interface, then publish only after reviewing all languages. The current Admin screen supports manual translation entry and the database requires ten complete translations. Automatic translation is a separate next implementation task.
+6. For Announcements, generate draft title/body into the existing ten-language fields, show Admin a review interface, then publish only after reviewing all visible languages. The current Admin screen supports manual translation entry and migration 009 requires eight visible-language translations. Automatic translation is a separate next implementation task.
 7. Test RTL Arabic/Urdu, Indic font shaping, Chinese line breaking, mixed-direction numbers, truncated cards, share images and PDF/browser fallback. Do not translate private ballots/history or email identifiers through a model.
 
 ## Static app labels and strings

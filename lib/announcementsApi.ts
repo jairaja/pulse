@@ -43,7 +43,7 @@ export async function saveAdminAnnouncement(input: {
   const { data, error } = await client().rpc('admin_save_announcement', { p_id: input.id, p_revision: input.revision,
     p_translations: input.translations, p_starts_at: input.startsAt, p_ends_at: input.endsAt, p_publish: input.publish, p_reason: input.reason, p_expected_user: input.owner });
   if (error) throw new Error(['Admin access is required.', 'This announcement changed. Refresh before saving.',
-    'Review all ten language translations before publishing.', 'Every provided translation needs a title and body.',
+    'Review all eight visible language translations before publishing.', 'Every provided translation needs a title and body.',
     'Enter valid announcement text, dates and an audit reason.', 'A published announcement must not already be expired.',
     'Archive an older announcement before publishing another.'].includes(error.message) ? error.message : 'Announcement could not be saved.');
   return data as { id: string; revision: number; status: 'draft' | 'published' };

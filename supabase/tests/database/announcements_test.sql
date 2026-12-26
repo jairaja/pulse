@@ -9,20 +9,21 @@ insert into auth.users(id,email,email_confirmed_at) values
 select pg_temp.enroll_sessions();
 insert into private.community_roles(user_id,role) values
  ('26120620-0000-4000-8000-000000000001','admin'),('26120620-0000-4000-8000-000000000003','moderator');
-create temp table languages as select jsonb_object_agg(code,jsonb_build_object('title','Pulse update','body','A test announcement.')) as translations from unnest(array['en','zh-Hans','hi','es','ar','fr','bn','pt','ru','ur']) code;
+create temp table languages as select jsonb_object_agg(code,jsonb_build_object('title','Pulse update','body','A test announcement.')) as translations from unnest(array['en','zh-Hans','hi','es','ar','fr','pt','ru']) code;
 select ok(not has_function_privilege('anon','public.admin_list_announcements()','EXECUTE'),'Guests cannot read draft administration');
 select ok(not has_function_privilege('anon','public.set_announcement_read(uuid,integer,boolean,uuid)','EXECUTE'),'Guest read states are never persisted as accounts');
 select ok(not has_table_privilege('authenticated','private.announcement_reads','SELECT'),'Read state table remains private');
 select pg_temp.test_user('26120620-0000-4000-8000-000000000003');
 select throws_ok($$select public.admin_list_announcements()$$,'42501','Admin access is required.','Moderator cannot publish Announcements');
 select pg_temp.test_user('26120620-0000-4000-8000-000000000001');
-select throws_ok($$select public.admin_save_announcement(null,0,'{"en":{"title":"Test","body":"English only."}}',now(),null,true,'Testing translations',auth.uid())$$,'22023','Review all ten language translations before publishing.','All supported translations required before publication');
+select throws_ok($$select public.admin_save_announcement(null,0,'{"en":{"title":"Test","body":"English only."}}',now(),null,true,'Testing translations',auth.uid())$$,'22023','Review all eight visible language translations before publishing.','All supported translations required before publication');
 select throws_ok($$select public.admin_save_announcement(null,0,(select translations from languages),now(),now()-interval '1 day',true,'Invalid test dates',auth.uid())$$,'22023','Enter valid announcement text, dates and an audit reason.','Invalid schedule rejected');
 select throws_ok($$select public.admin_save_announcement(null,0,(select translations from languages),now(),null,true,'Wrong account owner','26120620-0000-4000-8000-000000000002')$$,'42501','Account changed. Refresh and try again.','In-flight editor cannot write as replacement account');
 create temp table ann as select (public.admin_save_announcement(null,0,(select translations from languages),now()-interval '1 minute',null,true,'Initial publication',auth.uid())->>'id')::uuid as id;
 select is((select count(*)::integer from private.announcement_audit),1,'Publication records private audit');
-select is(jsonb_array_length(public.sync_announcements('ur')->'items'),1,'Published announcement visible in Urdu');
-select is(public.sync_announcements('ur')->'items'->0->>'fallback','false','Requested language delivered');
+select is(jsonb_array_length(public.sync_announcements('fr')->'items'),1,'Published announcement visible in French');
+select is(public.sync_announcements('fr')->'items'->0->>'fallback','false','Requested language delivered');
+select is(public.sync_announcements('ur')->'items'->0->>'fallback','true','Older hidden-locale clients receive English fallback without requiring new Urdu content');
 create temp table watermark as select (public.sync_announcements()->>'cursor')::bigint as seq;
 select is(jsonb_array_length(public.sync_announcements('en',(select seq from watermark))->'items'),0,'Unchanged incremental sync is empty');
 select pg_temp.test_user('26120620-0000-4000-8000-000000000002');
