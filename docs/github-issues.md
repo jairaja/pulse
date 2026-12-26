@@ -33,3 +33,7 @@ Technical issues `T01` through `T17` are ordered by dependency rather than by ID
 step proceeds until its prerequisite has acceptance evidence. Functional and research issues may be
 refined in parallel, but implementation must respect their `Depends on` sections and explicit
 out-of-scope boundaries.
+
+## Accepted post-launch features
+
+- **T28 — Custom two-option questions alongside YES/NO:** [requirements and rollout safeguards](requirements/custom-answer-options.md). Keep the initial release YES/NO; implementation follows a controlled beta and the documented review gates.
